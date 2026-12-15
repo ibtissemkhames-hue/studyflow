@@ -107,6 +107,15 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .hello span{flex:1;min-width:0;font-weight:700;font-size:16.5px;line-height:1.35}
 .hello svg{width:15px;height:15px;flex:none;opacity:.45}
 .hello[hidden]{display:none}
+.aim{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px 14px;border:1.5px solid #F6C6D6;border-radius:20px;background:linear-gradient(135deg,#FFF8E6 0%,#FFEFF4 60%,#FFE3EE 100%);box-shadow:0 6px 16px rgba(201,58,109,.12);font:inherit;text-align:start;cursor:pointer;color:var(--navy)}
+.aim[hidden]{display:none}
+.aim-ic{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(231,165,22,.35)}
+.aim-ic svg{width:42px;height:42px}
+.aim-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.aim-tx small{font-size:12px;font-weight:700;color:#C93A6D;letter-spacing:.3px}
+.aim-tx b{font-size:15px;line-height:1.3;font-weight:700}
+.aim-rk{flex:none;padding:7px 11px;border-radius:999px;background:linear-gradient(180deg,#F5B829,#D98E0B);color:#fff;font-weight:800;font-size:14px;letter-spacing:.4px;box-shadow:0 4px 10px rgba(217,142,11,.35);white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+.aim-rk[hidden]{display:none}
 [dir=rtl] .quote .art{transform:scaleX(-1)}
 .quote .again{position:absolute;z-index:4;inset-inline-start:12px;bottom:6px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.75);color:#C23B73;display:grid;place-items:center}
 .quote .again svg{width:14px;height:14px}
@@ -120,6 +129,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .new{height:48px;border-radius:999px;background:var(--btn);color:#fff;font-weight:600;font-size:14px;padding:0 12px;display:flex;align-items:center;gap:4px;flex:none;box-shadow:0 6px 14px rgba(36,71,168,.28)}
 .new svg{width:16px;height:16px}
 </style>
+<button class="aim" id="aim" data-act="aimedit" hidden><span class="aim-ic" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset=".55" stop-color="#F5B829"/><stop offset="1" stop-color="#D98E0B"/></linearGradient></defs><path d="M18 10h28v14c0 9-6.3 16-14 16s-14-7-14-16z" fill="url(#gGold)"/><path d="M18 14H10c0 9 4 14 10 15M46 14h8c0 9-4 14-10 15" fill="none" stroke="#E7A516" stroke-width="4" stroke-linecap="round"/><path d="M28 40h8v8h-8z" fill="#E7A516"/><rect x="20" y="48" width="24" height="7" rx="3" fill="#C93A6D"/><path d="M32 16l2.6 5.3 5.8.8-4.2 4.1 1 5.8L32 29.3 26.8 32l1-5.8-4.2-4.1 5.8-.8z" fill="#fff"/><path d="M22 13c0 6 1 10 3 13" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></span><span class="aim-tx"><small>🎯 <span data-t="aimLbl">Mon objectif</span></small><b id="aimTxt" dir="auto"></b></span><span class="aim-rk" id="aimRk" dir="auto"></span></button>
 <button class="hello" id="hello" data-act="hiedit" hidden><span id="helloTxt" dir="auto"></span><svg class="i"><use href="#i-pen"/></svg></button>
 <section class="quote" aria-label="Pensée du jour">
   <div class="bg"><img src="fond-banniere.webp" alt=""></div>
