@@ -738,7 +738,7 @@ function finalPlan(p) {
 }
 function finalSheet() {
   SHR = function () { finalSheet(); };
-  var p = cur(); if (!p) return; var f = finalPlan(p), h = '<h3>🏁 ' + tt('Révision finale', 'المراجعة النهائية') + '</h3>';
+  var p = cur(); if (!p) return; var f = finalPlan(p), h = '<h3>' + icHtml('final', '🏁') + tt('Révision finale', 'المراجعة النهائية') + '</h3>';
   if (f.err) {
     h += '<p class="sub">' + (f.err === 'noexam' ? tt('Indiquez d’abord la date de l’examen (bouton « Replanifier »).', 'حدّدي أولًا تاريخ الامتحان (زر «إعادة الجدولة»).') : f.err === 'nofin' ? tt('Aucune semaine de révision finale n’est prévue dans les paramètres du plan.', 'لا توجد أسابيع مراجعة نهائية في إعدادات الخطة.') : tt('La date de l’examen est passée.', 'تاريخ الامتحان قد مضى.')) + '</p>';
     sheet(h + '<div class="row"><button class="ghost" data-act="close">' + tt('Fermer', 'إغلاق') + '</button></div>'); return;
@@ -766,7 +766,7 @@ function finalSheet() {
 }
 function finalBtn(p) { return p && p.plan ? '<div style="margin:-4px 0 12px"><button class="btn wide" data-act="finalrev">🏁 ' + tt('Révision finale (dernières semaines)', 'المراجعة النهائية (الأسابيع الأخيرة)') + '</button></div>' : ''; }
 function planHead(p, late) {
-  var h = pageTitle(icHtml('cours', '📚'), tt('Plan d’étude', 'خطة الدراسة')) + planSearchHtml() + '<div class="seg"><div class="chips"><button data-act="pm" data-v="w" class="' + (U.pm === 'w' ? 'on' : '') + '">' + tt('Semaine', 'أسبوع') + '</button><button data-act="pm" data-v="m" class="' + (U.pm === 'm' ? 'on' : '') + '">' + tt('Mois', 'شهر') + '</button></div></div>';
+  var h = pageTitle(icHtml('plan', '📅'), tt('Plan d’étude', 'خطة الدراسة')) + planSearchHtml() + '<div class="seg"><div class="chips"><button data-act="pm" data-v="w" class="' + (U.pm === 'w' ? 'on' : '') + '">' + tt('Semaine', 'أسبوع') + '</button><button data-act="pm" data-v="m" class="' + (U.pm === 'm' ? 'on' : '') + '">' + tt('Mois', 'شهر') + '</button></div></div>';
   if (late.length) {
     h += '<div class="warnc"><b>' + (ar() ? late.length + ' درسًا متأخرًا' : late.length + ' leçon(s) en retard') + '</b><div class="sub" style="margin-bottom:8px">' + tt('Les leçons non faites seront décalées vers l’avant, dans le même ordre. Vous verrez un aperçu avant toute modification.', 'ستُزاح الدروس غير المنجزة إلى الأمام بنفس الترتيب. سترين معاينة قبل أي تعديل.') + '</div><button class="btn pr wide" data-act="replan">' + tt('Replanifier depuis aujourd’hui (ordre conservé)', 'إعادة الجدولة من اليوم (مع حفظ الترتيب)') + '</button></div>';
   } else {
@@ -813,7 +813,7 @@ function renderPlan() {
 function renderRev() {
   var p = cur(), box = $('tab-rev'); if (!p) { box.innerHTML = noProgCard(); return; }
   var td = today(), rd = reviewsDue(p), done = reviewedToday(p).length, byd = revByDay(p), h = '';
-  h += pageTitle('<span class="emj">🔁</span>', tt('Calendrier des révisions', 'جدول المراجعات'));
+  h += pageTitle(icHtml('rev', '🔁'), tt('Calendrier des révisions', 'جدول المراجعات'));
   h += '<details class="sub" style="margin:0 4px 10px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">ℹ️ ' + tt('Comment ça marche ?', 'كيف تعمل المراجعات؟') + '</summary><p style="margin:6px 0 0">' + tt('4 révisions par leçon (J+3, 10, 30, 75), 6 pour les leçons marquées 🚩 (2 de plus, plus rapprochées). Sans limite par jour. Une révision manquée n’est jamais supprimée : elle est reprise le jour de repos.', '4 مراجعات لكل درس (بعد 3 و10 و30 و75 يومًا)، و6 للدروس المعلَّمة 🚩 (مراجعتان إضافيتان أقرب موعدًا). دون حدّ يومي. المراجعة التي فاتتك لا تُحذف أبدًا: تُستأنف في يوم الراحة.') + '</p></details>';
   var oa = overdueAll(p); h += motivHtml(oa.length); if (oa.length) h += '<button class="btn wide" data-act="spread" style="margin:0 0 10px">' + tt('Répartir automatiquement les ' + oa.length + ' révisions en retard…', 'توزيع المراجعات المتأخرة (' + oa.length + ') تلقائيًا…') + '</button>';
   var fl = allLessons(p).filter(function (l) { return l.rv; });
@@ -886,12 +886,8 @@ function prodCard() {
     '<div class="chart"><div class="bars">' + bars + '</div><div class="xl">' + xl + '</div>' +
     '<div class="lg"><span><b style="background:#0E8F63"></b>' + tt('au-dessus de la moyenne', 'فوق المعدّل') + '</span><span><b style="background:#F2A03A"></b>' + tt('en dessous', 'دون المعدّل') + '</span><span><b style="background:#E3E9F7"></b>' + tt('aucune étude', 'بلا دراسة') + '</span></div>' +
     '<div class="selinfo lk" data-act="dayopen" data-d="' + sel + '">📋 ' + esc(fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' })) + ' · ' + fmtTotal(sm) + '</div></div>' +
-    '<div class="sumrow" style="grid-template-columns:repeat(2,1fr)">' +
-    q(tt('moyenne par jour étudié', 'المعدّل لكل يوم دراسة'), studied ? fmtTotal(avgS) : '—') +
-    q(tt('jours étudiés', 'أيام الدراسة'), studied + ' / ' + n) +
-    q(tt('meilleur jour', 'أفضل يوم'), best ? esc(fshort(best.d)) + '<small style="display:block;font-size:12px;font-weight:600;color:var(--muted)">' + fmtTotal(best.m) + '</small>' : '—') +
-    q(tt('jour le plus faible', 'أضعف يوم'), worst && best && worst.d !== best.d ? esc(fshort(worst.d)) + '<small style="display:block;font-size:12px;font-weight:600;color:var(--muted)">' + fmtTotal(worst.m) + '</small>' : '—') + '</div>' +
-    (bwName ? '<p class="sub" style="margin:-2px 4px 12px">' + tt('Jour de la semaine le plus productif en moyenne : ', 'أكثر أيام الأسبوع إنتاجية في المتوسط: ') + '<b style="text-transform:capitalize">' + esc(bwName) + '</b></p>' : '');
+    /* une seule ligne utile : la régularité. Meilleur / pire jour et jour de la semaine retirés à la demande d'Ib */
+    '<p class="sub" style="margin:-2px 4px 12px;text-align:center;font-size:13.5px">' + tt('Moyenne : ', 'المعدّل: ') + '<b>' + (studied ? fmtTotal(avgS) : '—') + '</b> ' + tt('par jour étudié', 'لكل يوم دراسة') + ' · <b>' + studied + ' / ' + n + '</b> ' + tt('jours étudiés', 'أيام دراسة') + '</p>';
 }
 /* ---- Réglages ---- */
 function setRow(ic, lab, sub, act, extra) { return '<button class="strow" data-act="' + act + '"' + (extra || '') + '><span class="si">' + ic + '</span><span class="stx"><b>' + lab + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><i class="go">›</i></button>'; }
@@ -903,7 +899,7 @@ function showVer() {
   try { if (!window.caches) { el.textContent = '—'; return; } caches.keys().then(function (ks) { var v = ks.filter(function (k) { return /^sf-v\d+$/.test(k); }).sort(function (x, y) { return (+y.slice(4)) - (+x.slice(4)); })[0]; var e2 = $('appVer'); if (e2) e2.textContent = v ? v.replace('sf-v', 'v') : '—'; }, function () { el.textContent = '—'; }); } catch (e) { el.textContent = '—'; }
 }
 function renderSet() {
-  var p = cur(), h = pageTitle('<span class="emj">⚙️</span>', tt('Réglages', 'الإعدادات'));
+  var p = cur(), h = pageTitle(icHtml('set', '⚙️'), tt('Réglages', 'الإعدادات'));
   h += '<section class="card pg"><h3>🌐 ' + tt('Langue', 'اللغة') + '</h3><div class="seg" style="margin:6px 0 0"><div class="chips"><button data-act="setlang" data-v="fr" class="' + (!ar() ? 'on' : '') + '">Français</button><button data-act="setlang" data-v="ar" class="' + (ar() ? 'on' : '') + '">العربية</button></div></div></section>';
   if (p) h += '<section class="card pg"><h3>🎯 ' + tt('Mon programme', 'برنامجي') + ' <span class="sub" dir="auto">· ' + esc(p.name) + '</span></h3>' +
     setRow('📅', tt('Paramètres du plan', 'إعدادات الخطة'), tt('Date de l’examen, jour de repos, fin des révisions', 'موعد الامتحان ويوم الراحة'), 'replan') +
@@ -1197,8 +1193,7 @@ function statsHtml() {
   return '<div class="hs"><h4 class="hh">🗓️ ' + tt('Calendrier d’étude', 'تقويم الدراسة') + '</h4><div id="stCal">' + stCal() + '</div></div>' +
     '<div class="hs"><h4 class="hh">📚 ' + tt('Progression par pack', 'التقدّم حسب الـPack') + '</h4>' + (packs || '<div class="sub">—</div>') + '</div>' +
     '<div class="hs"><h4 class="hh">⏱️ ' + tt('Répartition du temps', 'توزيع الوقت') + '</h4>' + (all ? trow('📖 ' + tt('Étude', 'دراسة'), tm.s) + trow('🔁 ' + tt('Révisions', 'مراجعات'), tm.r) + trow('📋 QCM', tm.q) + (tm.o ? trow('•••', tm.o) : '') + '<div class="sub" style="margin-top:6px">🍅 ' + tt('dont Pomodoro : ', 'منها بالبومودورو: ') + '<b>' + fmtTotal(pomo) + '</b></div>' : '<div class="sub">' + tt('Pas encore de temps enregistré.', 'لا يوجد وقت مسجّل بعد.') + '</div>') + '</div>' +
-    '<div class="hs"><h4 class="hh">📈 ' + tt('Prévision', 'التوقّع') + '</h4><div style="line-height:1.6;font-size:14px">' + fc + '</div></div>' +
-    '<div class="hs"><h4 class="hh">🏆 ' + tt('Records', 'أرقام قياسية') + '</h4><div class="stsub"><div><span>' + tt('Meilleure série de jours', 'أطول سلسلة أيام') + '</span><b>' + best + ' 🔥</b></div></div>' + (bw ? '<div class="stsub"><div><span>' + tt('Meilleure semaine', 'أفضل أسبوع') + ' (' + esc(fshort(bw)) + ')</span><b>' + fmtTotal(wkS[bw]) + '</b></div></div>' : '') + '</div>' ;
+    '<div class="hs"><h4 class="hh">📈 ' + tt('Prévision', 'التوقّع') + '</h4><div style="line-height:1.6;font-size:14px">' + fc + '</div></div>';
 }
 function statsHub() { SHR = function () { statsHub(); }; if (!cur()) return; sheet('<h3>📊 ' + tt('Mon tableau de progression', 'لوحة تقدّمي') + '</h3>' + statsHtml() + '<div class="row"><button class="ghost" data-act="close">' + tt('Fermer', 'إغلاق') + '</button></div>'); }
 /* ---- Mes cours & QCM : liste complète du programme (un seul onglet) ---- */
