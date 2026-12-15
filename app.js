@@ -7,10 +7,10 @@ var OFF = [3, 10, 30, 75], GAP = [2, 5, 14, 30], OFF_FLAG = [2, 5, 10, 21, 45, 9
 var D = { lang: 'fr', q: 0, cur: '', programs: {}, tasks: [], acts: [], goals: [], off: [], bk: '', since: '', snooze: '' };
 var U = { tab: 'home', pm: 'w', pw: '', pmo: '', sel: '' };
 var T = {
-  fr: { tag: 'Planifier · Réviser · Réussir', sample: '', menuNote: 'Menu', new: 'Nouveau', days: 'jours', before: 'avant l’examen', global: 'Progression globale', lessons: 'Leçons étudiées', qcmLbl: 'QCM terminés', todayCap: 'Aujourd\u2019hui', revLbl: 'Révisions faites', addTimeBtn: 'Temps d’étude', studyToday: 'Temps d\u2019étude', addMin: '+ Ajouter',
+  fr: { tag: 'Planifier · Réviser · Réussir', sample: '', menuNote: 'Menu', new: 'Nouveau', days: 'jours', before: 'avant l’examen', global: 'Progression globale', lessons: 'Leçons étudiées', qcmLbl: 'QCM résolus', todayCap: 'Aujourd\u2019hui', revLbl: 'Révisions faites', addTimeBtn: 'Temps d’étude', studyToday: 'Temps d\u2019étude', addMin: '+ Ajouter',
     lateSub: 'Voir le plan de rattrapage', today: 'Vos tâches d’aujourd’hui', newCourses: 'Nouveaux cours', reviews: 'Révisions du jour', qcmLate: 'QCM à faire (leçons étudiées)', heavy: 'Jour chargé', fullPlan: 'Voir le plan complet',
     nHome: 'Accueil', nPlan: 'Plan', nRev: 'Révisions', nAct: 'Progrès', nPlus: 'Réglages', qaTitle: 'Accès rapide', seeAll: 'Voir tout', qaPomo: 'Pomodoro', qaPomoS: 'Concentrez-vous', qaCours: 'Mes cours', qaCoursS: 'Étudiez vos leçons', qaQcm: 'QCM', qaQcmS: 'Testez vos acquis', qaStats: 'Statistiques', qaStatsS: 'Suivez vos progrès', again: 'Une autre pensée', addTime: 'Ajouter du temps d’étude' },
-  ar: { tag: 'خطّط · راجع · انجح', sample: '', menuNote: 'القائمة', new: 'جديد', days: 'يومًا', before: 'قبل الامتحان', global: 'التقدم العام', lessons: 'الدروس المدروسة', qcmLbl: 'QCM المنجزة', todayCap: 'اليوم', revLbl: 'المراجعات المنجزة', addTimeBtn: 'وقت الدراسة', studyToday: 'وقت الدراسة', addMin: '+ إضافة',
+  ar: { tag: 'خطّط · راجع · انجح', sample: '', menuNote: 'القائمة', new: 'جديد', days: 'يومًا', before: 'قبل الامتحان', global: 'التقدم العام', lessons: 'الدروس المدروسة', qcmLbl: 'QCM محلولة', todayCap: 'اليوم', revLbl: 'المراجعات المنجزة', addTimeBtn: 'وقت الدراسة', studyToday: 'وقت الدراسة', addMin: '+ إضافة',
     lateSub: 'عرض خطة التعويض', today: 'مهام اليوم', newCourses: 'دروس جديدة', reviews: 'مراجعات اليوم', qcmLate: 'QCM متأخرة (دروس مدروسة)', heavy: 'يوم مزدحم', fullPlan: 'عرض الخطة كاملة',
     nHome: 'الرئيسية', nPlan: 'الخطة', nRev: 'المراجعات', nAct: 'التقدّم', nPlus: 'الإعدادات', qaTitle: 'وصول سريع', seeAll: 'عرض الكل', qaPomo: 'بومودورو', qaPomoS: 'ركّزي', qaCours: 'دروسي', qaCoursS: 'ادرسي دروسك', qaQcm: 'QCM', qaQcmS: 'اختبري نفسك', qaStats: 'الإحصاءات', qaStatsS: 'تابعي تقدمك', again: 'عبارة أخرى', addTime: 'إضافة وقت دراسة' }
 };
@@ -633,7 +633,7 @@ function renderHome() {
   if (!p) {
     $('pace').hidden = true; $('bkBanner').hidden = true; $('wgCard').hidden = true;
     $('ringSub').textContent = ''; $('nLec').textContent = '0'; $('nQcm').textContent = '0'; $('sbLec').textContent = ''; $('sbQcm').textContent = ''; $('pct').textContent = '0%'; setGauge(0, 0);
-    $('sampleNote').hidden = true; lateBtn.hidden = true; if ($('secQcm')) $('secQcm').hidden = true; $('secNew').hidden = true; $('secRev').hidden = true; $('empty').hidden = true; $('cnt').textContent = '0';
+    $('sampleNote').hidden = true; lateBtn.hidden = true; if ($('qLate')) $('qLate').hidden = true; if ($('secQcm')) $('secQcm').hidden = true; $('secNew').hidden = true; $('secRev').hidden = true; $('empty').hidden = true; $('cnt').textContent = '0';
     np.hidden = false; np.innerHTML = '<p>' + tt('Aucun programme pour l’instant. Importez la sauvegarde de l’ancienne version pour retrouver vos leçons, ou essayez avec un exemple.', 'لا يوجد برنامج بعد. استوردي النسخة الاحتياطية من الإصدار القديم لتجدي دروسك، أو جرّبي مثالًا.') + '</p><button class="btn pr" data-act="backup">' + tt('Importer ma sauvegarde', 'استيراد نسختي الاحتياطية') + '</button><button class="btn" data-act="sample">' + tt('Essayer avec un exemple', 'تجربة بمثال') + '</button>';
     return;
   }
@@ -649,9 +649,11 @@ function renderHome() {
   paceInfo(p); backupBanner(p); goalCard(p);
   $('ringSub').textContent = ar() ? (st.std + ' / ' + st.total + ' درسًا') : (st.std + ' / ' + st.total + ' leçons');
   $('pct').textContent = (pct > 0 && pct < 10 ? Math.round(pct * 10) / 10 : Math.round(pct)) + '%'; setGauge(pct, gaugeFrac(p, td, exam));
-  var late = lateLessons(p), lq = lateQcm(p); lateBtn.hidden = !(late.length || lq.length);
-  var lt1 = late.length ? (ar() ? (late.length + ' درسًا متأخرًا') : (late.length + ' leçon(s) en retard')) : '', lt2 = lq.length ? (ar() ? (lq.length + ' QCM متأخرة') : (lq.length + ' QCM en retard')) : '';
-  $('lateTitle').textContent = lt1 && lt2 ? lt1 + (ar() ? ' و' : ' · ') + lt2 : (lt1 || lt2);
+  /* grand bandeau orange : seulement pour les leçons en retard (elles demandent une replanification) ;
+     QCM en retard : petite ligne lavande dans la carte des tâches */
+  var late = lateLessons(p), lq = lateQcm(p); lateBtn.hidden = !late.length;
+  $('lateTitle').textContent = late.length ? (ar() ? (late.length + ' درسًا متأخرًا') : (late.length + ' leçon(s) en retard')) : '';
+  var ql = $('qLate'); if (ql) { ql.hidden = !lq.length; ql.innerHTML = lq.length ? '<span>📋 ' + (ar() ? (lq.length + ' QCM للإنجاز (دروس مدروسة)') : (lq.length + ' QCM à faire (leçons étudiées)')) + '</span><svg class="i chev"><use href="#i-chev"/></svg>' : ''; }
   var sq = $('secQcm'); if (sq) sq.hidden = true;  /* la carte « QCM à faire » est maintenant dans l'onglet Révisions */
   // leçons du jour (tâches auto prévues aujourd'hui)
   var seen = {}, news = [], pend = 0;
@@ -1709,7 +1711,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'revise') toggleRev(id);
   else if (a === 'task') toggleTask(id);
   else if (a === 'tab') { U.tab = el.getAttribute('data-tab'); render(); window.scrollTo(0, 0); }
-  else if (a === 'late' && p && !lateLessons(p).length) { U.tab = 'rev'; render(); setTimeout(function () { var sqq = $('revQcm'); if (sqq) sqq.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
+  else if (a === 'qlate' || (a === 'late' && p && !lateLessons(p).length)) { U.tab = 'rev'; render(); setTimeout(function () { var sqq = $('revQcm'); if (sqq) sqq.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
   else if (a === 'late' || a === 'replan') { if (!p) return; if (!p.plan || !planParams(p).exam) planSheet(p); else planPreview(p, planParams(p)); }
   else if (a === 'heavy') { if (!p) return toast(tt('Importez d’abord un programme.', 'استوردي برنامجًا أولًا.')); heavySheet(); }
   else if (a === 'doheavy') doHeavy();

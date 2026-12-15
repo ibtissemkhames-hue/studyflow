@@ -52,6 +52,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4.200"/><path d="M11 13l8-8M16 3.500V8h4.500"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.500 4L17 12H5"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500" stroke-width="2.600"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-width="2.600"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -227,7 +228,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <div class="stcap" data-t="todayCap"></div>
 <div class="stats">
   <div class="st a"><div class="t"><svg class="i"><use href="#i-book"/></svg><div class="n" id="nLec">726</div></div><div class="lb" data-t="lessons"></div><div class="sb" id="sbLec"></div></div>
-  <div class="st b"><div class="t"><svg class="i"><use href="#i-cal"/></svg><div class="n" id="nQcm">0</div></div><div class="lb" data-t="qcmLbl"></div><div class="sb" id="sbQcm"></div></div>
+  <div class="st b"><div class="t"><svg class="i"><use href="#i-clip"/></svg><div class="n" id="nQcm">0</div></div><div class="lb" data-t="qcmLbl"></div><div class="sb" id="sbQcm"></div></div>
   <div class="st c"><div class="t"><svg class="i"><use href="#i-clock"/></svg><div class="n"><span id="nMin">0</span><small id="minU"> min</small></div></div><div class="lb" data-t="studyToday"></div><div class="sb">&nbsp;</div></div>
   <div class="st d"><div class="t"><svg class="i"><use href="#i-refresh"/></svg><div class="n" id="nRevD">0</div></div><div class="lb" data-t="revLbl"></div><div class="sb" id="sbRev"></div></div>
 </div>
@@ -292,10 +293,11 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <div class="hh"><div class="ci" data-ic="today" data-em="📋"></div>
     <div class="tt"><h2 data-t="today"></h2><div class="dd" id="todayDate"></div></div>
     <button class="cnt" data-act="tab" data-tab="plan"><span id="cnt"></span><svg class="i chev"><use href="#i-chev"/></svg></button></div>
+  <button class="qlate" id="qLate" data-act="qlate" hidden></button>
   <div id="noProg" class="emptyp" hidden></div>
   <div id="empty" class="empty" hidden></div>
   <div class="sec n" id="secNew"><h3><svg class="i"><use href="#i-book"/></svg><span data-t="newCourses"></span></h3><div id="listNew"></div></div>
-  <div class="sec q" id="secQcm" hidden><h3><svg class="i"><use href="#i-cal"/></svg><span data-t="qcmLate"></span></h3><div id="listQcm"></div></div>
+  <div class="sec q" id="secQcm" hidden><h3><svg class="i"><use href="#i-clip"/></svg><span data-t="qcmLate"></span></h3><div id="listQcm"></div></div>
   <div class="sec r" id="secRev"><h3><svg class="i"><use href="#i-refresh"/></svg><span data-t="reviews"></span></h3><div id="listRev"></div></div>
   <div class="tdft"><button class="heavy" data-act="heavy"><svg class="i" style="width:14px;height:14px"><use href="#i-swap"/></svg><span data-t="heavy"></span></button></div>
 </section>
@@ -754,6 +756,11 @@ body{background:linear-gradient(180deg,#FFEFF4 0,#FBF1F8 32%,#FCF2F6 68%,#F9F1FA
 /* icônes illustrées dans les titres */
 .td .hh .ci .ic{width:100%;height:100%;object-fit:contain}
 .sh h3 .ic{width:36px;height:36px;object-fit:contain;vertical-align:-9px;margin-inline-end:4px}
+
+/* QCM en retard : petite ligne lavande dans « Vos tâches d'aujourd'hui » (le grand bandeau orange est gardé pour les leçons en retard) */
+.qlate{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:9px 12px;border-radius:14px;background:var(--lav);border:1px solid var(--lav-bd);color:var(--lav-ink);font-weight:600;font-size:13.5px;text-align:start}
+.qlate .chev{width:16px;height:16px;margin-inline-start:auto;flex:none}
+[dir=rtl] .qlate .chev{transform:scaleX(-1)}
 </style>
 <nav class="nav" aria-label="Navigation"><div class="in" id="nav">
   <button data-act="tab" data-tab="home" class="on"><svg class="i fillable"><use href="#i-home"/></svg><span data-t="nHome"></span></button>
