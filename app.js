@@ -722,14 +722,61 @@ function revRows(list) {
   if (list.length > 30) h += '<div class="sub" style="padding:0 6px 6px">' + tt('+ ' + (list.length - 30) + ' autres révisions', '+ ' + (list.length - 30) + ' مراجعات أخرى') + '</div>';
   return h;
 }
+/* ---- Révision finale : suggestion en lecture seule pour les dernières semaines (rien n'est enregistré, l'ordre du plan ne change pas) ---- */
+function finalPlan(p) {
+  var pl = p && p.plan, exam = (pl && pl.exam) || (p && p.target) || '';
+  if (!isDate(exam)) return { err: 'noexam' };
+  var fin = pl && pl.fin != null ? +pl.fin : 6; if (!(fin > 0)) return { err: 'nofin' };
+  var fs = addDays(exam, -7 * fin), td = today(), start = fs > td ? fs : td, end = addDays(exam, -1);
+  if (start > end) return { err: 'past' };
+  var days = []; for (var d = start; d <= end; d = addDays(d, 1)) { if (!isRestDay(p, d) && !isOffDay(d)) days.push(d); }
+  var ls = allLessons(p).filter(function (l) { return l.s !== 'skip'; });
+  var isPri = function (l) { var sc = qhScore(l); return !!l.rv || !!(sc && sc.g >= WEAK_MIN && sc.pct < WEAK_PCT); };
+  var pri = ls.filter(isPri), rest = ls.filter(function (l) { return !isPri(l); }), all = pri.concat(rest);
+  var asg = days.length ? all.map(function (l, i) { return { l: l, pri: i < pri.length, d: days[Math.min(days.length - 1, Math.floor(i * days.length / all.length))] }; }) : [];
+  return { fs: fs, start: start, end: end, exam: exam, fin: fin, days: days.length, n: all.length, np: pri.length, per: days.length ? all.length / days.length : 0, asg: asg, started: fs <= td };
+}
+function finalSheet() {
+  SHR = function () { finalSheet(); };
+  var p = cur(); if (!p) return; var f = finalPlan(p), h = '<h3>🏁 ' + tt('Révision finale', 'المراجعة النهائية') + '</h3>';
+  if (f.err) {
+    h += '<p class="sub">' + (f.err === 'noexam' ? tt('Indiquez d’abord la date de l’examen (bouton « Replanifier »).', 'حدّدي أولًا تاريخ الامتحان (زر «إعادة الجدولة»).') : f.err === 'nofin' ? tt('Aucune semaine de révision finale n’est prévue dans les paramètres du plan.', 'لا توجد أسابيع مراجعة نهائية في إعدادات الخطة.') : tt('La date de l’examen est passée.', 'تاريخ الامتحان قد مضى.')) + '</p>';
+    sheet(h + '<div class="row"><button class="ghost" data-act="close">' + tt('Fermer', 'إغلاق') + '</button></div>'); return;
+  }
+  var per = Math.round(f.per * 10) / 10;
+  h += '<p class="sub" style="margin:0 0 8px">' + tt('Les ' + f.fin + ' dernières semaines avant l’examen : du ', 'آخر ' + f.fin + ' أسابيع قبل الامتحان: من ') + '<b>' + esc(fmt(f.start, { day: 'numeric', month: 'long' })) + '</b>' + tt(' au ', ' إلى ') + '<b>' + esc(fmt(f.end, { day: 'numeric', month: 'long', year: 'numeric' })) + '</b>.</p>' +
+    '<div class="kpis"><div><b>' + f.n + '</b><span>' + tt('leçons', 'درسًا') + '</span></div><div><b>' + f.days + '</b><span>' + tt('jours', 'يومًا') + '</span></div><div><b>' + per.toLocaleString(loc()) + '</b><span>' + tt('leçons / jour', 'درس / يوم') + '</span></div></div>' +
+    '<p class="sub" style="margin:8px 0">' + tt('Suggestion : d’abord les ' + f.np + ' leçons prioritaires (🚩 à revoir ou QCM < ' + WEAK_PCT + ' %), puis toutes les autres. Chaque groupe garde l’ordre du programme. Le jour de repos et les jours sans étude sont laissés libres.', 'اقتراح: أولًا الدروس ذات الأولوية (' + f.np + ') (🚩 للمراجعة أو QCM أقل من ' + WEAK_PCT + '%)، ثم كل الدروس الأخرى. كل مجموعة تحافظ على ترتيب البرنامج. يوم الراحة وأيام بلا دراسة تبقى فارغة.') + '</p>' +
+    '<p class="sub" style="margin:0 0 10px">' + tt('C’est seulement un aperçu : rien n’est enregistré et votre plan d’étude ne change pas.', 'هذه معاينة فقط: لا يُحفظ شيء ولا تتغيّر خطة دراستك.') + '</p>';
+  if (f.per > 12) h += '<div class="warnc" style="margin-bottom:10px"><b>' + tt('Charge élevée : plus de 12 leçons par jour.', 'حمل مرتفع: أكثر من 12 درسًا في اليوم.') + '</b></div>';
+  if (!f.days) h += '<p class="sub">' + tt('Aucun jour disponible dans cette période.', 'لا توجد أيام متاحة في هذه الفترة.') + '</p>';
+  var wk = {}, order = []; f.asg.forEach(function (a) { var m = mondayOf(a.d); if (!wk[m]) { wk[m] = []; order.push(m); } wk[m].push(a); });
+  var td = today();
+  order.forEach(function (m) {
+    var arr = wk[m], np = arr.filter(function (a) { return a.pri; }).length, open = m === mondayOf(td) || (order[0] === m && m > td);
+    h += '<details' + (open ? ' open' : '') + ' style="border-top:1px solid var(--bd);padding:8px 2px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">' + tt('Semaine du ', 'أسبوع ') + esc(fshort(m)) + ' · ' + arr.length + ' ' + tt('leçons', 'درسًا') + (np ? ' · 🚩 ' + np : '') + '</summary>';
+    var lastD = '';
+    arr.forEach(function (a) {
+      if (a.d !== lastD) { lastD = a.d; h += '<div class="sub" style="margin:8px 0 2px;font-weight:600">' + esc(fmt(a.d, { weekday: 'long', day: 'numeric', month: 'short' })) + '</div>'; }
+      h += '<div dir="auto" class="lk" data-act="les" data-id="' + esc(a.l.id) + '" style="padding:3px 0;font-size:14px">' + (a.pri ? '🚩 ' : '• ') + esc(a.l.t) + '</div>';
+    });
+    h += '</details>';
+  });
+  sheet(h + '<div class="row" style="margin-top:12px"><button class="ghost" data-act="close">' + tt('Fermer', 'إغلاق') + '</button></div>');
+}
+function finalBtn(p) { return p && p.plan ? '<div style="margin:-4px 0 12px"><button class="btn wide" data-act="finalrev">🏁 ' + tt('Révision finale (dernières semaines)', 'المراجعة النهائية (الأسابيع الأخيرة)') + '</button></div>' : ''; }
 function planHead(p, late) {
   var h = pageTitle(icHtml('cours', '📚'), tt('Plan d’étude', 'خطة الدراسة')) + planSearchHtml() + '<div class="seg"><div class="chips"><button data-act="pm" data-v="w" class="' + (U.pm === 'w' ? 'on' : '') + '">' + tt('Semaine', 'أسبوع') + '</button><button data-act="pm" data-v="m" class="' + (U.pm === 'm' ? 'on' : '') + '">' + tt('Mois', 'شهر') + '</button></div></div>';
   if (late.length) {
     h += '<div class="warnc"><b>' + (ar() ? late.length + ' درسًا متأخرًا' : late.length + ' leçon(s) en retard') + '</b><div class="sub" style="margin-bottom:8px">' + tt('Les leçons non faites seront décalées vers l’avant, dans le même ordre. Vous verrez un aperçu avant toute modification.', 'ستُزاح الدروس غير المنجزة إلى الأمام بنفس الترتيب. سترين معاينة قبل أي تعديل.') + '</div><button class="btn pr wide" data-act="replan">' + tt('Replanifier depuis aujourd’hui (ordre conservé)', 'إعادة الجدولة من اليوم (مع حفظ الترتيب)') + '</button></div>';
   } else {
-    h += '<div style="margin-bottom:12px"><button class="btn wide" data-act="replan">' + (p.plan ? tt('Replanifier (ordre conservé)', 'إعادة الجدولة (مع حفظ الترتيب)') : tt('Générer le plan', 'إنشاء الخطة')) + '</button></div>';
+    /* plus compact : les deux boutons sur une seule ligne */
+    h += '<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn" style="flex:1;min-width:0" data-act="replan">' + (p.plan ? tt('Replanifier', 'إعادة الجدولة') : tt('Générer le plan', 'إنشاء الخطة')) + '</button>' +
+      '<button class="btn" style="flex:1;min-width:0" data-act="offsheet">' + tt('Jours sans étude', 'أيام بلا دراسة') + (D.off && D.off.length ? ' · ' + D.off.length : '') + '</button></div>';
+    return h + finalBtn(p);
   }
   h += '<div style="margin:-4px 0 12px"><button class="btn wide" data-act="offsheet">' + tt('Jours sans étude (gardes, voyage…)', 'أيام بلا دراسة (حراسة، سفر…)') + (D.off && D.off.length ? ' · ' + D.off.length : '') + '</button></div>';
+  return h + finalBtn(p);
   return h;
 }
 function pageTitle(ic, t) { return '<div class="ptt"><div class="pi">' + ic + '</div><h2>' + t + '</h2></div>'; }
@@ -767,7 +814,7 @@ function renderRev() {
   var p = cur(), box = $('tab-rev'); if (!p) { box.innerHTML = noProgCard(); return; }
   var td = today(), rd = reviewsDue(p), done = reviewedToday(p).length, byd = revByDay(p), h = '';
   h += pageTitle('<span class="emj">🔁</span>', tt('Calendrier des révisions', 'جدول المراجعات'));
-  h += '<p class="sub" style="margin:0 4px 10px">' + tt('4 révisions par leçon (J+3, 10, 30, 75), 6 pour les leçons marquées 🚩 (2 de plus, plus rapprochées). Sans limite par jour. Une révision manquée n’est jamais supprimée : elle est reprise le jour de repos.', '4 مراجعات لكل درس (بعد 3 و10 و30 و75 يومًا)، و6 للدروس المعلَّمة 🚩 (مراجعتان إضافيتان أقرب موعدًا). دون حدّ يومي. المراجعة التي فاتتك لا تُحذف أبدًا: تُستأنف في يوم الراحة.') + '</p>';
+  h += '<details class="sub" style="margin:0 4px 10px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">ℹ️ ' + tt('Comment ça marche ?', 'كيف تعمل المراجعات؟') + '</summary><p style="margin:6px 0 0">' + tt('4 révisions par leçon (J+3, 10, 30, 75), 6 pour les leçons marquées 🚩 (2 de plus, plus rapprochées). Sans limite par jour. Une révision manquée n’est jamais supprimée : elle est reprise le jour de repos.', '4 مراجعات لكل درس (بعد 3 و10 و30 و75 يومًا)، و6 للدروس المعلَّمة 🚩 (مراجعتان إضافيتان أقرب موعدًا). دون حدّ يومي. المراجعة التي فاتتك لا تُحذف أبدًا: تُستأنف في يوم الراحة.') + '</p></details>';
   var oa = overdueAll(p); h += motivHtml(oa.length); if (oa.length) h += '<button class="btn wide" data-act="spread" style="margin:0 0 10px">' + tt('Répartir automatiquement les ' + oa.length + ' révisions en retard…', 'توزيع المراجعات المتأخرة (' + oa.length + ') تلقائيًا…') + '</button>';
   var fl = allLessons(p).filter(function (l) { return l.rv; });
   if (fl.length) h += '<section class="card pg" style="margin-bottom:12px"><h3 style="margin:0 0 4px;color:var(--navy);font-size:15px">🚩 ' + tt('À revoir', 'للمراجعة') + ' · ' + fl.length + '</h3>' + fl.map(function (l) { return '<div class="ar" style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--bd)"><div style="flex:1;min-width:0" dir="auto">' + esc(l.t) + '</div><button class="btn sm" data-act="flag" data-id="' + esc(l.id) + '">' + tt('Revu ✓', 'تمت ✓') + '</button></div>'; }).join('') + '</section>';
@@ -877,7 +924,7 @@ function renderSet() {
   showVer();
 }
 function renderAct() {
-  $('tab-act').innerHTML = prodCard();
+  $('tab-act').innerHTML = prodCard() + (cur() ? '<button class="btn wide" style="margin:12px 0 4px" data-act="qa" data-to="act">📊 ' + tt('Tableau de progression détaillé', 'لوحة التقدّم المفصّلة') + '</button>' : '');
 }
 function noProgCard() { return '<section class="card pg emptyp" style="margin-top:20px"><p>' + tt('Aucun programme pour l’instant.', 'لا يوجد برنامج بعد.') + '</p><button class="btn pr" data-act="backup">' + tt('Importer ma sauvegarde', 'استيراد نسختي الاحتياطية') + '</button><button class="btn" data-act="sample">' + tt('Essayer avec un exemple', 'تجربة بمثال') + '</button></section>'; }
 
@@ -1707,6 +1754,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'wgsave') { var wv = parseInt(($('wgIn') || {}).value, 10); if (p) { p.wg = isFinite(wv) && wv > 0 ? Math.min(200, wv) : 0; p.wga = 0; save(); closeSheet(); render(); } }
   else if (a === 'gotoles') { var gd = el.getAttribute('data-d'); if (gd) { U.pw = mondayOf(gd); U.pmo = gd.slice(0, 7) + '-01'; U.pm = 'w'; render(); window.scrollTo(0, 0); } }
   else if (a === 'offsheet') offSheet();
+  else if (a === 'finalrev') finalSheet();
   else if (a === 'offadd') { var oa = ($('offA') || {}).value, ob = ($('offB') || {}).value || oa; if (!isDate(oa) || !isDate(ob) || ob < oa || ob < today()) return toast(tt('Dates invalides.', 'تواريخ غير صالحة.')); if (oa < today()) oa = today(); D.off.push({ a: oa, b: ob }); save(); afterOffChange(); }
   else if (a === 'offdel') { D.off.splice(+el.getAttribute('data-i'), 1); save(); afterOffChange(); }
   else if (a === 'bksnooze') { D.snooze = today(); save(); render(); }

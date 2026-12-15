@@ -159,6 +159,15 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .sit .foot .fm{background:#E6F4EF;border:1px solid #CBEBDC}
 .sit .foot .em{font-size:15px;flex:none}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+/* accueil plus court : les 4 chiffres du jour sur une seule ligne */
+.stats{grid-template-columns:repeat(4,1fr);gap:6px}
+.stats .st{padding:9px 6px 8px;border-radius:16px;text-align:center}
+.stats .st .t{flex-direction:column;gap:3px}
+.stats .st .t svg{width:22px;height:22px}
+.stats .st .n{font-size:19px}
+.stats .st .n small{font-size:12px}
+.stats .st .lb{font-size:11px;margin-top:4px}
+.stats .st .sb{font-size:10px;margin-top:2px;line-height:1.15}
 .st{border-radius:18px;padding:11px 10px 10px;border:1px solid var(--bd);position:relative;min-width:0;box-shadow:0 4px 12px rgba(36,71,168,.05)}
 .st .t{display:flex;align-items:center;gap:7px}
 .st .t svg{width:28px;height:28px;flex:none}
@@ -207,15 +216,6 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   </div>
 </section>
 
-<div class="qa">
-  <button class="qt t1" data-act="pomo"><span class="qi" data-ic="pomodoro" data-em="⏰"></span><b data-t="qaPomo"></b><small data-t="qaPomoS"></small><i class="go">›</i></button>
-  <button class="qt t2" data-act="qa" data-to="plan"><span class="qi" data-ic="cours" data-em="📚"></span><b data-t="qaCours"></b><small data-t="qaCoursS"></small><i class="go">›</i></button>
-  <button class="qt t3" data-act="qa" data-to="qcm"><span class="qi" data-ic="qcm" data-em="📋"></span><b data-t="qaQcm"></b><small data-t="qaQcmS"></small><i class="go">›</i></button>
-  <button class="qt t4" data-act="qa" data-to="act"><span class="qi" data-ic="stats" data-em="📊"></span><b data-t="qaStats"></b><small data-t="qaStatsS"></small><i class="go">›</i></button>
-</div>
-
-<div class="pace" id="pace" hidden></div>
-<button class="wgc" id="wgCard" data-act="wgedit" hidden></button>
 <div class="stcap" data-t="todayCap"></div>
 <div class="stats">
   <div class="st a"><div class="t"><svg class="i"><use href="#i-book"/></svg><div class="n" id="nLec">726</div></div><div class="lb" data-t="lessons"></div><div class="sb" id="sbLec"></div></div>
@@ -292,6 +292,17 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <div class="tdft"><button class="heavy" data-act="heavy"><svg class="i" style="width:14px;height:14px"><use href="#i-swap"/></svg><span data-t="heavy"></span></button></div>
 </section>
 <button class="full" data-act="tab" data-tab="plan"><svg class="i"><use href="#i-cal"/></svg><span data-t="fullPlan"></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+
+<div class="qa">
+  <button class="qt t1" data-act="pomo"><span class="qi" data-ic="pomodoro" data-em="⏰"></span><b data-t="qaPomo"></b><small data-t="qaPomoS"></small><i class="go">›</i></button>
+  <button class="qt t2" data-act="qa" data-to="plan"><span class="qi" data-ic="cours" data-em="📚"></span><b data-t="qaCours"></b><small data-t="qaCoursS"></small><i class="go">›</i></button>
+  <button class="qt t3" data-act="qa" data-to="qcm"><span class="qi" data-ic="qcm" data-em="📋"></span><b data-t="qaQcm"></b><small data-t="qaQcmS"></small><i class="go">›</i></button>
+  <button class="qt t4" data-act="qa" data-to="act"><span class="qi" data-ic="stats" data-em="📊"></span><b data-t="qaStats"></b><small data-t="qaStatsS"></small><i class="go">›</i></button>
+</div>
+
+<div class="pace" id="pace" hidden></div>
+<button class="wgc" id="wgCard" data-act="wgedit" hidden></button>
+
 </div>
 
 <style>
