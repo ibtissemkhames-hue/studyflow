@@ -1,6 +1,6 @@
 /* StudyFlow AI : fonctionne hors ligne. Les fichiers sont servis depuis le cache puis mis à jour en arrière-plan.
    Quand vous changez les fichiers, augmentez le numéro de VERSION pour forcer la mise à jour. */
-var VERSION = 'sf-v20';
+var VERSION = 'sf-v21';
 var FILES = ['./', './index.html', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './logo.webp', './banniere-livres.webp', './feuille-1.webp', './feuille-2.webp', './fond-banniere.webp',
   './ic-pomodoro.webp', './ic-cours.webp', './ic-qcm.webp', './ic-stats.webp', './ic-tomato.webp', './ic-trophy.webp', './ic-tea.webp', './ic-moon.webp'];
