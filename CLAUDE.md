@@ -26,7 +26,7 @@ Tout est à la **racine** (dossier plat), publié par **GitHub Pages** : https:/
 - Clics : un seul gestionnaire délégué sur `[data-act]` (grande suite de `else if (a === '…')`). Fenêtres : `sheet(html)` / `closeSheet()` ; pile « retour » `STK` + `NAVPUSH` (actions qui ouvrent une fenêtre depuis une fenêtre) ; `SHR = function(){…}` avant `sheet()` pour qu'une fenêtre puisse être rouverte à jour.
 - Traduction : `tt('français', 'arabe')` partout (pas de texte dans une seule langue).
 - Leçons : champs `id,t,p,m,s,d,q,qd,qn,qt,qh,rv,sp…`. Activités (temps) : `D.acts` `{id,pid,ty,d,m,les,subj,lb,n}` ; `n` porte aussi des tags (`#pomo`, `#rev`, `#man`).
-- Fonctions clés : plan `genPlan/applyPlan/planPreview` ; révisions `buildTL/dueOf/revChain/scaleOf` ; fiches `lesSheet/studySheet/qcmSheet/daySheet` ; liste + hubs `cpSheet/cpAct/qcmHub/statsHub` ; Pomodoro `pm*` (état persistant `localStorage sf2_pomo`) ; réglages `renderSet`, `SET` (`localStorage sf2_set`) ; sauvegarde/export `backupSheet`.
+- Fonctions clés : plan `genPlan/applyPlan/planPreview` ; révisions `buildTL/dueOf/revChain/scaleOf` ; fiches `lesSheet/studySheet/qcmSheet/daySheet` ; liste + hubs `cpSheet/cpAct/qcmHub` ; tableau de progression `statsHtml` (affiché dans l'onglet Progrès `act`) ; révision finale `finalPlan/finalSheet` (lecture seule) ; leçons faibles `qhScore/weakLessons` ; Pomodoro `pm*` (état persistant `localStorage sf2_pomo`) ; réglages `renderSet`, `SET` (`localStorage sf2_set`) ; sauvegarde/export `backupSheet`.
 - Cloud : `cloudInit()` n'est actif que dans un Artifact claude.ai ; **hors Artifact (PWA) rien n'est synchronisé** (à faire avec Supabase si Ib donne URL + clé anon).
 
 ## Comment tester (honnêtement)
