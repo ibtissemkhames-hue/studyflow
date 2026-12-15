@@ -96,7 +96,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .quote{position:relative;margin:18px 0 12px;min-height:96px;display:flex;align-items:center}
 .quote .bg{position:absolute;inset:0;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(240,120,160,.16)}
 .quote .bg img{width:100%;height:100%;object-fit:cover;display:block}
-.quote .txt{position:relative;z-index:2;padding:14px 0 32px 20px;padding-inline:18px 0;width:57%;font-family:'Dancing Script','Cairo',cursive;font-weight:600;font-size:17.5px;line-height:1.18;color:#1D2B6B}
+.quote .txt{position:relative;z-index:2;padding:14px 0 32px 20px;padding-inline:18px 6px;width:calc(100% - 168px);font-family:'Dancing Script','Cairo',cursive;font-weight:600;font-size:17.5px;line-height:1.18;color:#1D2B6B}
 [dir=rtl] .quote .txt{font-family:'Cairo',sans-serif;font-weight:600;font-size:15px;line-height:1.5;padding-bottom:30px}
 .quote .art{position:absolute;inset-inline-end:0;bottom:-2px;height:118px;width:auto;z-index:3;pointer-events:none}
 .quote .lf{position:absolute;inset-inline-start:-6px;bottom:6px;width:46px;z-index:1;pointer-events:none;transform:rotate(-10deg)}
@@ -109,7 +109,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .sel svg{width:20px;height:20px;flex:none}
 .sel .nm{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.15;font-size:14px;color:#16224F}
 .sel .heart{color:#E8456F;font-size:16px}
-@media (max-width:380px){.sel .heart{display:none}.sel .nm{font-size:14px}}
+@media (max-width:380px){.sel .heart{display:none}.sel .nm{font-size:14px}.quote .art{height:100px}.quote .txt{width:calc(100% - 142px);font-size:16px}[dir=rtl] .quote .txt{font-size:14px}}
 .sel .dn{width:18px;height:18px;color:var(--navy)}
 .new{height:48px;border-radius:999px;background:var(--btn);color:#fff;font-weight:600;font-size:14px;padding:0 12px;display:flex;align-items:center;gap:4px;flex:none;box-shadow:0 6px 14px rgba(36,71,168,.28)}
 .new svg{width:16px;height:16px}
@@ -571,7 +571,8 @@ nav.nav button svg{width:25px;height:25px}
 .pg{border-radius:24px}
 .motiv{border-radius:22px}
 .warnc{border-radius:22px}
-nav.nav button span{font-size:clamp(9.5px,2.9vw,11px)}
+nav.nav button span{font-size:clamp(9px,2.75vw,11px);letter-spacing:-.2px}
+@media (max-width:380px){nav.nav{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}nav.nav .in{padding:6px 4px}}
 nav.nav button.on span{max-width:none;overflow:visible;text-overflow:clip}
 
 /* ===== Liste Mes cours / QCM ===== */
@@ -696,7 +697,7 @@ nav.nav button.on span{max-width:none;overflow:visible;text-overflow:clip}
 @keyframes celBob{50%{transform:translateX(-50%) translateY(-5px)}}
 @keyframes celTw{50%{opacity:.25;transform:scale(.7)}}
 @media (prefers-reduced-motion:reduce){.cel>i{display:none}.cel .cc,.cel .medal,.cel u{animation:none}}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:112px;background:#1B3A8C;color:#fff;border-radius:999px;padding:10px 18px;font-size:13.500px;z-index:50;max-width:90%;text-align:center}
+.toast{cursor:pointer;position:fixed;left:50%;transform:translateX(-50%);bottom:112px;background:#1B3A8C;color:#fff;border-radius:999px;padding:10px 18px;font-size:13.500px;z-index:50;max-width:90%;text-align:center}
 </style>
 <nav class="nav" aria-label="Navigation"><div class="in" id="nav">
   <button data-act="tab" data-tab="home" class="on"><svg class="i fillable"><use href="#i-home"/></svg><span data-t="nHome"></span></button>
