@@ -1194,13 +1194,11 @@ function statsHtml() {
       (diff == null ? '' : diff >= 0 ? '<br>✅ ' + tt(diff + ' jour(s) avant la date prévue.', 'قبل الموعد المحدد بـ ' + diff + ' يومًا.') : '<br>⚠️ ' + tt((-diff) + ' jour(s) après la date prévue.', 'بعد الموعد المحدد بـ ' + (-diff) + ' يومًا.'));
   }
   var kp = function (v, l) { return '<div><b>' + v + '</b><span>' + l + '</span></div>'; };
-  return '<div class="kpis">' + kp(done + '/' + ls.length, tt('leçons terminées', 'درس منتهٍ')) + kp(cs + ' 🔥', tt('jours de suite', 'أيام متتالية')) + kp(best, tt('meilleure série', 'أطول سلسلة')) + '</div>' +
-    '<div class="hs"><h4 class="hh">🗓️ ' + tt('Calendrier d’étude', 'تقويم الدراسة') + '</h4><div id="stCal">' + stCal() + '</div></div>' +
+  return '<div class="hs"><h4 class="hh">🗓️ ' + tt('Calendrier d’étude', 'تقويم الدراسة') + '</h4><div id="stCal">' + stCal() + '</div></div>' +
     '<div class="hs"><h4 class="hh">📚 ' + tt('Progression par pack', 'التقدّم حسب الـPack') + '</h4>' + (packs || '<div class="sub">—</div>') + '</div>' +
     '<div class="hs"><h4 class="hh">⏱️ ' + tt('Répartition du temps', 'توزيع الوقت') + '</h4>' + (all ? trow('📖 ' + tt('Étude', 'دراسة'), tm.s) + trow('🔁 ' + tt('Révisions', 'مراجعات'), tm.r) + trow('📋 QCM', tm.q) + (tm.o ? trow('•••', tm.o) : '') + '<div class="sub" style="margin-top:6px">🍅 ' + tt('dont Pomodoro : ', 'منها بالبومودورو: ') + '<b>' + fmtTotal(pomo) + '</b></div>' : '<div class="sub">' + tt('Pas encore de temps enregistré.', 'لا يوجد وقت مسجّل بعد.') + '</div>') + '</div>' +
     '<div class="hs"><h4 class="hh">📈 ' + tt('Prévision', 'التوقّع') + '</h4><div style="line-height:1.6;font-size:14px">' + fc + '</div></div>' +
-    '<div class="hs"><h4 class="hh">🏆 ' + tt('Records', 'أرقام قياسية') + '</h4><div class="stsub"><div><span>' + tt('Temps total', 'الوقت الإجمالي') + '</span><b>' + fmtTotal(all) + '</b></div></div><div class="stsub"><div><span>' + tt('Jours étudiés', 'أيام الدراسة') + '</span><b>' + ks.length + '</b></div></div>' +
-      (bd ? '<div class="stsub"><div><span>' + tt('Meilleur jour', 'أفضل يوم') + ' (' + esc(fshort(bd)) + ')</span><b>' + fmtTotal(byDay[bd]) + '</b></div></div>' : '') + (bw ? '<div class="stsub"><div><span>' + tt('Meilleure semaine', 'أفضل أسبوع') + ' (' + esc(fshort(bw)) + ')</span><b>' + fmtTotal(wkS[bw]) + '</b></div></div>' : '') + '</div>' ;
+    '<div class="hs"><h4 class="hh">🏆 ' + tt('Records', 'أرقام قياسية') + '</h4><div class="stsub"><div><span>' + tt('Meilleure série de jours', 'أطول سلسلة أيام') + '</span><b>' + best + ' 🔥</b></div></div>' + (bw ? '<div class="stsub"><div><span>' + tt('Meilleure semaine', 'أفضل أسبوع') + ' (' + esc(fshort(bw)) + ')</span><b>' + fmtTotal(wkS[bw]) + '</b></div></div>' : '') + '</div>' ;
 }
 function statsHub() { SHR = function () { statsHub(); }; if (!cur()) return; sheet('<h3>📊 ' + tt('Mon tableau de progression', 'لوحة تقدّمي') + '</h3>' + statsHtml() + '<div class="row"><button class="ghost" data-act="close">' + tt('Fermer', 'إغلاق') + '</button></div>'); }
 /* ---- Mes cours & QCM : liste complète du programme (un seul onglet) ---- */
