@@ -58,6 +58,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.800" fill="currentColor"/><circle cx="12" cy="12" r="1.800" fill="currentColor"/><circle cx="19" cy="12" r="1.800" fill="currentColor"/></symbol>
   <symbol id="i-swap" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.500 4M20 20v-4h-4"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.500 6.500l4 4"/></symbol>
  </defs>
 </svg>
 
@@ -102,6 +103,10 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .quote .art{position:absolute;inset-inline-end:0;bottom:-2px;height:118px;width:auto;z-index:3;pointer-events:none}
 .quote .lf{position:absolute;inset-inline-start:-6px;bottom:6px;width:46px;z-index:1;pointer-events:none;transform:rotate(-10deg)}
 [dir=rtl] .quote .lf{transform:scaleX(-1) rotate(-10deg)}
+.hello{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 -6px;padding:4px 2px;background:none;border:0;font:inherit;text-align:start;cursor:pointer;color:var(--lbl-blue-ink)}
+.hello span{flex:1;min-width:0;font-weight:700;font-size:16.5px;line-height:1.35}
+.hello svg{width:15px;height:15px;flex:none;opacity:.45}
+.hello[hidden]{display:none}
 [dir=rtl] .quote .art{transform:scaleX(-1)}
 .quote .again{position:absolute;z-index:4;inset-inline-start:12px;bottom:6px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.75);color:#C23B73;display:grid;place-items:center}
 .quote .again svg{width:14px;height:14px}
@@ -115,6 +120,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .new{height:48px;border-radius:999px;background:var(--btn);color:#fff;font-weight:600;font-size:14px;padding:0 12px;display:flex;align-items:center;gap:4px;flex:none;box-shadow:0 6px 14px rgba(36,71,168,.28)}
 .new svg{width:16px;height:16px}
 </style>
+<button class="hello" id="hello" data-act="hiedit" hidden><span id="helloTxt" dir="auto"></span><svg class="i"><use href="#i-pen"/></svg></button>
 <section class="quote" aria-label="Pensée du jour">
   <div class="bg"><img src="fond-banniere.webp" alt=""></div>
   <img class="lf" src="feuille-2.webp" alt="">

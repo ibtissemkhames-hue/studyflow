@@ -63,16 +63,17 @@ function save() {
   catch (e) { if (!saveWarned) { saveWarned = true; toast(tt('Stockage indisponible : exportez régulièrement une sauvegarde.', 'التخزين غير متاح: صدّري نسخة احتياطية باستمرار.')); } return false; }
 }
 function load() {
-  try { var r = localStorage.getItem(KEY); if (r) { var o = JSON.parse(r); if (o && typeof o === 'object') { ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze'].forEach(function (k) { if (o[k] != null) D[k] = o[k]; }); } } } catch (e) { }
+  try { var r = localStorage.getItem(KEY); if (r) { var o = JSON.parse(r); if (o && typeof o === 'object') { ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze', 'hi', 'hiOff'].forEach(function (k) { if (o[k] != null) D[k] = o[k]; }); } } } catch (e) { }
   if (D.lang !== 'ar') D.lang = 'fr';
   if (!Array.isArray(D.off)) D.off = [];
   if (!D.since) { D.since = today(); }
+  if (typeof D.hi !== 'string') D.hi = ''; D.hiOff = D.hiOff ? 1 : 0;
 }
 
 
 /* ================= sauvegarde automatique en ligne (db) ================= */
 var CL = { lf: {}, meta: null, db: null, uid: '', st: 'off', timer: 0, busy: false, dirty: false, last: '', ok: false };
-var CHUNK = 90000, FIELDS = ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze'];
+var CHUNK = 90000, FIELDS = ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze', 'hi', 'hiOff'];
 function localTs() { try { return Number(localStorage.getItem(KEY + '_ts')) || 0; } catch (e) { return 0; } }
 function cloudNote() {
   var m = { off: tt('Sauvegarde en ligne : non disponible (sauvegarde locale seulement)', 'الحفظ السحابي غير متاح (الحفظ على هذا الجهاز فقط)'), on: tt('Sauvegarde en ligne : activée ☁', 'الحفظ التلقائي مفعّل ☁'), sync: tt('Synchronisation…', 'جارٍ المزامنة…'), err: tt('Sauvegarde en ligne : erreur, nouvel essai plus tard', 'خطأ في الحفظ السحابي، سأعيد المحاولة') };
@@ -300,6 +301,7 @@ function importData(raw) {
   });
   try { localStorage.setItem('sf2_prev', localStorage.getItem(KEY) || ''); } catch (e) { }
   D.off = (Array.isArray(d.off) ? d.off : []).filter(function (r) { return r && isDate(r.a) && isDate(r.b) && r.a <= r.b; }).map(function (r) { return { a: r.a, b: r.b }; });
+  if (typeof d.hi === 'string') D.hi = d.hi.slice(0, HIMAX); if (d.hiOff != null) D.hiOff = d.hiOff ? 1 : 0;
   D.programs = progs; D.cur = first; D.tasks = tasks; D.acts = acts; D.goals = goals; save();
   return { programs: Object.keys(progs).length, lessons: nl, tasks: tasks.length, acts: acts.length };
 }
@@ -309,7 +311,7 @@ function exportData() {
   D.tasks.forEach(function (x) { var w = x.w && isDate(x.w) ? x.w : mondayOf(x.d || today()); mo(w.slice(0, 7)).tasks.push({ id: x.id, w: w, d: x.d, t: x.t, x: !!x.x, subj: x.subj || '', les: x.les || '', g: x.g || '', st: x.st ? 1 : 0 }); });
   D.acts.forEach(function (a) { var o = { id: a.id, pid: a.pid || '', ty: a.ty, d: a.d, mo: 'm', m: a.m || 0, subj: a.subj || '', les: a.les || '', lb: a.lb || '', n: a.n || '', st: '', lt: '' }; if (a.q != null) o.q = a.q; if (a.c != null) o.c = a.c; mo(a.d.slice(0, 7)).acts.push(o); });
   (D.goals || []).forEach(function (g) { var k = String(g.w || today()).slice(0, 7); mo(k).goals.push(g); });
-  return JSON.stringify({ app: 'studyflow', v: 2, exported: new Date().toISOString(), programs: Object.keys(D.programs).map(function (k) { return D.programs[k]; }), off: D.off || [], log: log }, null, 1);
+  return JSON.stringify({ app: 'studyflow', v: 2, exported: new Date().toISOString(), programs: Object.keys(D.programs).map(function (k) { return D.programs[k]; }), off: D.off || [], hi: D.hi || '', hiOff: D.hiOff ? 1 : 0, log: log }, null, 1);
 }
 
 /* ================= exemple (démonstration) ================= */
@@ -615,10 +617,27 @@ function fitHome() {
   } catch (e) { }
 }
 window.addEventListener('resize', function () { fitHome(); });
+/* message d'accueil (en haut de l'accueil) : texte par défaut selon l'heure, ou texte choisi dans Réglages */
+var HIMAX = 120;
+function hiDefault() {
+  var h = new Date().getHours(), soir = h >= 18 || h < 5;
+  return tt((soir ? 'Bonsoir' : 'Bonjour') + ', notre future résidente en ophtalmologie 👩‍⚕️✨', (soir ? 'مساء الخير' : 'صباح الخير') + ' يا طبيبتنا المقيمة المستقبلية في طب العيون 👩‍⚕️✨');
+}
+function hiText() { return (D.hi || '').trim() || hiDefault(); }
+function hiSheet() {
+  var sug = [tt('Bienvenue, future résidente en ophtalmologie 👁️', 'مرحبًا يا مقيمة طب العيون المستقبلية 👁️'), tt('Bonjour Dr ! Une leçon à la fois 🌸', 'صباح الخير يا دكتورة! درس بعد درس 🌸'), tt('Courage, l’ophtalmologie t’attend ✨', 'بالتوفيق، طب العيون في انتظارك ✨')];
+  SHR = hiSheet;
+  sheet('<h3>👋 ' + tt('Message d’accueil', 'رسالة الترحيب') + '</h3><p class="sub" style="margin-bottom:6px">' + tt('S’affiche en haut de l’accueil. Laissez vide pour le message par défaut (Bonjour / Bonsoir selon l’heure).', 'تظهر في أعلى الصفحة الرئيسية. اتركيها فارغة لتظهر الرسالة الافتراضية (صباح/مساء الخير حسب الوقت).') + '</p>' +
+    '<textarea id="hiIn" dir="auto" maxlength="' + HIMAX + '" rows="2" placeholder="' + esc(hiDefault()) + '" style="width:100%;border-radius:14px;border:1.5px solid var(--bd);font:inherit;font-size:16px;padding:10px 12px;margin:6px 0;resize:none">' + esc(D.hi || '') + '</textarea>' +
+    '<div class="sub" style="margin:2px 0 4px">' + tt('Idées :', 'اقتراحات:') + '</div><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">' + sug.map(function (x) { return '<button class="btn sm" style="text-align:start;height:auto;min-height:38px;padding:7px 14px;line-height:1.3;white-space:normal" dir="auto" data-act="hichip" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '<button class="btn sm" data-act="hichip" data-v="">↺ ' + tt('Message par défaut', 'الرسالة الافتراضية') + '</button></div>' +
+    '<label class="strow" style="cursor:pointer"><span class="si">👁️</span><span class="stx"><b>' + tt('Afficher le message', 'إظهار الرسالة') + '</b></span><input type="checkbox" id="hiOn"' + (D.hiOff ? '' : ' checked') + ' style="width:22px;height:22px;accent-color:var(--btn)"></label>' +
+    '<div class="row"><button class="ghost" data-act="close">' + tt('Annuler', 'إلغاء') + '</button><button class="big" data-act="hisave">' + tt('Enregistrer', 'حفظ') + '</button></div>');
+}
 function renderHome() {
   var p = cur(), td = today(), now = new Date();
   $('todayDate').textContent = fmt(td, { weekday: 'long', day: 'numeric', month: 'long' }) + ' 📋'; $('todayDate').setAttribute('data-act', 'dayopen'); $('todayDate').setAttribute('data-d', td); $('todayDate').style.cursor = 'pointer';
   $('quoteTxt').textContent = QUOTES[D.q % QUOTES.length][D.lang];
+  var hl = $('hello'); if (hl) { hl.hidden = !!D.hiOff; $('helloTxt').textContent = hiText(); }
   var tm = minutesOn(td, td);
   $('nMin').textContent = ar() ? fmtTotal(tm) : fmtMin(tm); $('minU').textContent = '';
   var sk = studyStreak(), mt = minutesOn(td, td);
@@ -910,6 +929,7 @@ function renderSet() {
     setRow('📋', tt('Objectif hebdomadaire de QCM', 'هدف QCM الأسبوعي'), '', 'qgedit') +
     setRow('➕', tt('Ajouter une leçon', 'إضافة درس'), '', 'addles') +
     setRow('🆕', tt('Nouveau programme', 'برنامج جديد'), '', 'newprog') + '</section>';
+  h += '<section class="card pg">' + setRow('👋', tt('Message d’accueil', 'رسالة الترحيب'), esc(hiText()) + (D.hiOff ? ' · ' + tt('masqué', 'مخفية') : ''), 'hiedit') + '</section>';
   h += '<section class="card pg"><details id="setPomo"' + (U.pmSet ? ' open' : '') + '><summary class="strow" style="list-style:none;cursor:pointer"><span class="si">🍅</span><span class="stx"><b>Pomodoro</b><small>' + tt('Durées, son, vibration, arrière-plan…', 'المدد، الصوت، الاهتزاز، الخلفية…') + '</small></span><span style="color:#C23B73;font-weight:700">' + (U.pmSet ? '⌄' : '›') + '</span></summary>' + setStep('focus', '🍅', tt('Durée de focus', 'مدة التركيز')) + setStep('brk', '☕', tt('Pause courte', 'الاستراحة القصيرة')) + setStep('lbrk', '🌙', tt('Pause longue (toutes les 4 sessions)', 'الاستراحة الطويلة (كل 4 جلسات)')) +
     setTog('snd', '🔔', tt('Son de fin', 'صوت النهاية'), tt('Bip à la fin de chaque phase', 'نغمة عند نهاية كل مرحلة')) + setTog('vib', '📳', tt('Vibration', 'الاهتزاز'), tt('Selon le téléphone', 'حسب الهاتف')) + setTog('wake', '🔆', tt('Écran allumé', 'إبقاء الشاشة مضاءة'), tt('Pendant une session', 'أثناء الجلسة')) + setTog('bg', '📲', tt('Continuer en arrière-plan', 'العمل في الخلفية'), tt('Garde la minuterie active quand l’écran est verrouillé', 'يُبقي المؤقّت يعمل عند قفل الشاشة')) + setTog('ntf', '🔔', tt('Notification de fin', 'إشعار النهاية'), tt('Quand l’application est en arrière-plan', 'عندما يكون التطبيق في الخلفية')) +
     '<div class="sub" style="margin-top:6px">' + tt('Ces réglages sont gardés sur cet appareil.', 'تُحفظ هذه الإعدادات على هذا الجهاز.') + '</div></details></section>';
@@ -1747,6 +1767,9 @@ document.addEventListener('click', function (e) {
   else if (a === 'spread') spreadSheet();
   else if (a === 'spreadok') { if (SP && p) { SP.forEach(function (x) { x.l.rvAt = x.day; }); var nsp = SP.length; SP = null; save(); closeSheet(); render(); toast(tt(nsp + ' révisions réparties', 'وُزّعت ' + nsp + ' مراجعة')); } }
   else if (a === 'wgedit') goalSheet();
+  else if (a === 'hiedit') hiSheet();
+  else if (a === 'hichip') { var hin = $('hiIn'); if (hin) { hin.value = el.getAttribute('data-v') || ''; hin.focus(); } }
+  else if (a === 'hisave') { var hv = (($('hiIn') || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, HIMAX); D.hi = hv; D.hiOff = ($('hiOn') && !$('hiOn').checked) ? 1 : 0; save(); closeSheet(); render(); toast(tt('Message d’accueil enregistré', 'تم حفظ رسالة الترحيب')); }
   else if (a === 'wgchip') { var wi = $('wgIn'); if (wi) wi.value = el.getAttribute('data-m'); }
   else if (a === 'wgauto') { if (p) { delete p.wga; save(); closeSheet(); render(); toast(tt('L’objectif suit maintenant le plan', 'صار الهدف يتبع الخطة تلقائيًا')); } }
   else if (a === 'wgsave') { var wv = parseInt(($('wgIn') || {}).value, 10); if (p) { p.wg = isFinite(wv) && wv > 0 ? Math.min(200, wv) : 0; p.wga = 0; save(); closeSheet(); render(); } }
