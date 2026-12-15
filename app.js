@@ -862,7 +862,7 @@ function applyLang() {
   $('langLbl').textContent = a ? 'Français' : 'عربي';
   document.querySelectorAll('[data-t]').forEach(function (e) { var v = T[D.lang][e.getAttribute('data-t')]; if (v != null) e.textContent = v; });
   document.querySelectorAll('[data-t-aria]').forEach(function (e) { e.setAttribute('aria-label', T[D.lang][e.getAttribute('data-t-aria')] || ''); });
-  $('menuNote').textContent = cloudNote(); $('menuBtns').innerHTML = '<button data-act="backup">' + tt('Sauvegarde (exporter / importer)', 'النسخ الاحتياطي (تصدير / استيراد)') + '</button>' + (cur() ? '<button data-act="offsheet">' + tt('Jours sans étude', 'أيام بلا دراسة') + '</button><button data-act="addles">' + tt('Ajouter une leçon', 'إضافة درس') + '</button>' : '') + '<button data-act="sample">' + tt('Charger l’exemple', 'تحميل المثال') + '</button>';
+  $('menuNote').textContent = cloudNote(); $('menuBtns').innerHTML = '<button data-act="backup">' + tt('Sauvegarde (exporter / importer)', 'النسخ الاحتياطي (تصدير / استيراد)') + '</button>' + (cur() ? '<button data-act="offsheet">' + tt('Jours sans étude', 'أيام بلا دراسة') + '</button><button data-act="addles">' + tt('Ajouter une leçon', 'إضافة درس') + '</button>' : '') + (hasLocalData() ? '' : '<button data-act="sample">' + tt('Charger l’exemple', 'تحميل المثال') + '</button>');
 }
 function render() {
   applyLang();
@@ -874,7 +874,7 @@ function render() {
 }
 function toastUndo(m, label, fn) {
   var t = document.createElement('div'); t.className = 'toast'; t.appendChild(document.createTextNode(m));
-  var b = document.createElement('button'); b.textContent = label; b.onclick = function () { fn(); t.remove(); }; t.appendChild(b);
+  var b = document.createElement('button'); b.textContent = label; b.onclick = function (e) { e.stopPropagation(); fn(); t.remove(); }; t.appendChild(b); t.onclick = function () { t.remove(); };
   document.body.appendChild(t); setTimeout(function () { t.remove(); }, 8000);
 }
 function minListHtml(d) {
@@ -882,7 +882,7 @@ function minListHtml(d) {
   if (!rows.length) return '';
   return '<div style="margin:2px 0 10px"><div class="sub" style="margin-bottom:4px">' + tt('Déjà saisi ce jour-là', 'المُدخَل مسبقًا في هذا اليوم') + '</div>' + rows.map(function (x) { return '<div class="ar" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd)"><div style="flex:1;min-width:0" dir="auto">' + esc(fmtTotal(x.m) + ' · ' + actLabel(x, cur())) + '</div><button class="x" data-act="delmin" data-id="' + esc(x.id) + '" aria-label="x" style="width:28px;height:28px;border-radius:50%;background:#F1F3FA">×</button></div>'; }).join('') + '</div>';
 }
-function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
+function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; t.onclick = function () { t.remove(); }; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
 var STK = [], CURSH = null, SHR = null, NAVPUSH = { cpgo: 1, study: 1, qcm: 1, les: 1, cpdel: 1, qgedit: 1, cprand: 1, cpqlist: 1, dayopen: 1, cpback: 0 };
 function sheet(html) { CURSH = { html: html, redo: SHR }; SHR = null; $('layer').innerHTML = '<div class="ov" data-act="close"><div class="sh" role="dialog"><div class="shbar"><button class="shback" data-act="sback">' + (ar() ? 'رجوع' : 'Retour') + '</button></div>' + html + '</div></div>'; }
 function sheetOpen() { return !!$('layer').querySelector('.sh'); }
@@ -895,15 +895,51 @@ function sheetBack() {
 function closeSheet() { $('layer').innerHTML = ''; STK = []; CURSH = null; }
 
 /* ================= fenêtres ================= */
+/* ---- stockage durable : demander au navigateur de ne pas effacer les données ---- */
+function persistAsk(cb) {
+  try { if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().then(function (ok) { if (cb) cb(!!ok); }, function () { if (cb) cb(false); }); return; } } catch (e) { }
+  if (cb) cb(null);
+}
+function persistShow() {
+  var box = $('persistBox'); if (!box) return;
+  var draw = function (ok) {
+    box = $('persistBox'); if (!box) return;
+    box.innerHTML = ok ? '🔒 ' + tt('Stockage durable : le navigateur ne doit pas effacer vos données.', 'تخزين دائم: لا يجب أن يمسح المتصفح بياناتك.')
+      : '⚠️ ' + tt('Stockage non durable : le navigateur peut effacer les données si le téléphone manque de place. Gardez une sauvegarde.', 'تخزين غير دائم: قد يمسح المتصفح البيانات إذا امتلأت ذاكرة الهاتف. احتفظي بنسخة احتياطية.') +
+        (ok === false ? '<div style="margin-top:6px"><button class="btn sm" data-act="persistask">' + tt('Redemander', 'طلب مرة أخرى') + '</button></div>' : '');
+  };
+  try { if (navigator.storage && navigator.storage.persisted) { navigator.storage.persisted().then(draw, function () { draw(false); }); return; } } catch (e) { }
+  draw(null);
+}
+function bkDone() { D.bk = today(); save(); var bb = $('bkBanner'); if (bb) bb.hidden = true; }
+function bkName() { return 'studyflow-' + today() + '.json'; }
+function saveFile() {
+  var t = $('expTxt'); if (!t) return;
+  try {
+    var bl = new Blob([t.value], { type: 'application/json' }), u = URL.createObjectURL(bl), a = document.createElement('a');
+    a.href = u; a.download = bkName(); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+    bkDone(); toast(tt('Fichier enregistré (dossier Téléchargements).', 'تم حفظ الملف (مجلد التنزيلات).'));
+  } catch (e) { toast(tt('Impossible d’enregistrer : utilisez « Copier ».', 'تعذّر الحفظ: استعملي «نسخ».')); }
+}
+function shareExp() {
+  var t = $('expTxt'); if (!t || !navigator.share) return;
+  var txt = t.value, f = null;
+  try { f = new File([txt], bkName(), { type: 'application/json' }); } catch (e) { f = null; }
+  var data = (f && navigator.canShare && navigator.canShare({ files: [f] })) ? { files: [f], title: bkName() } : { title: bkName(), text: txt };
+  navigator.share(data).then(function () { bkDone(); toast(tt('Partagé', 'تمت المشاركة')); }, function (e) { if (!e || e.name !== 'AbortError') toast(tt('Partage impossible : utilisez « Enregistrer en fichier ».', 'تعذّرت المشاركة: استعملي «حفظ كملف».')); });
+}
 function backupSheet() {
   var has = !!cur(), json = has ? exportData() : '';
   sheet('<h3>' + tt('Sauvegarde', 'النسخ الاحتياطي') + '</h3>' +
-    (has ? '<p style="margin-bottom:6px"><b>' + tt('Exporter', 'تصدير') + '</b> — ' + tt('copiez ce texte et conservez-le (notes, e-mail). Il se réimporte ici et dans l’ancienne version.', 'انسخي هذا النص واحتفظي به (ملاحظات، بريد). يمكن استيراده هنا وفي النسخة القديمة.') + '</p><textarea id="expTxt" readonly>' + esc(json) + '</textarea><div class="row" style="display:flex;gap:8px;margin:8px 0 14px"><button class="btn sm" data-act="copyexp">' + tt('Copier', 'نسخ') + '</button></div>' : '') +
+    '<div id="persistBox" class="sub" style="margin:0 0 12px"></div>' +
+    (has ? '<p style="margin-bottom:6px"><b>' + tt('Exporter', 'تصدير') + '</b> — ' + tt('copiez ce texte et conservez-le (notes, e-mail). Il se réimporte ici et dans l’ancienne version.', 'انسخي هذا النص واحتفظي به (ملاحظات، بريد). يمكن استيراده هنا وفي النسخة القديمة.') + '</p><textarea id="expTxt" readonly>' + esc(json) + '</textarea><div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px"><button class="btn sm" data-act="copyexp">' + tt('Copier', 'نسخ') + '</button><button class="btn sm" data-act="savefile">' + tt('Enregistrer en fichier', 'حفظ كملف') + '</button>' + (navigator.share ? '<button class="btn sm" data-act="shareexp">' + tt('Partager', 'مشاركة') + '</button>' : '') + '</div>' : '') +
     '<p style="margin-bottom:6px"><b>' + tt('Importer', 'استيراد') + '</b> — ' + tt('collez la sauvegarde exportée depuis l’ancienne version, ou choisissez le fichier.', 'الصقي النسخة المصدّرة من الإصدار القديم، أو اختاري الملف.') + '</p>' +
     '<textarea id="impTxt" placeholder="{ &quot;app&quot;: &quot;studyflow&quot; … }"></textarea><input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" style="margin:8px 0;max-width:100%">' +
     (has ? '<p class="sub">' + tt('Attention : l’import remplace les données actuelles de cette page.', 'تنبيه: الاستيراد يستبدل بيانات هذه الصفحة الحالية.') + '</p>' : '') +
     '<div class="row"><button class="ghost" data-act="close">' + tt('Fermer', 'إغلاق') + '</button><button class="big" data-act="doimport">' + tt('Importer', 'استيراد') + '</button></div>' +
     (has ? '<hr style="border:0;border-top:1px solid var(--bd);margin:16px 0 10px"><p style="margin-bottom:6px"><b>' + tt('Recommencer à zéro', 'البدء من الصفر') + '</b> — ' + tt('garde la liste et l’ordre des leçons, efface tout l’avancement.', 'يُبقي قائمة الدروس وترتيبها ويمسح كل التقدّم.') + '</p><button class="btn wide" data-act="resetask">' + tt('Recommencer à zéro…', 'البدء من الصفر…') + '</button>' : ''));
+  persistShow();
 }
 /* ---- ajout manuel d'une leçon, à une place précise de l'ordre ---- */
 var ANCH = '';
@@ -1613,7 +1649,10 @@ document.addEventListener('click', function (e) {
   else if (a === 'delmin') { D.acts = D.acts.filter(function (x) { return x.id !== id; }); save(); render(); var ml = $('minList'); if (ml) ml.innerHTML = minListHtml((($('minD') || {}).value) || today()); }
   else if (a === 'delact') { D.acts = D.acts.filter(function (x) { return x.id !== id; }); save(); render(); }
   else if (a === 'backup') backupSheet();
-  else if (a === 'copyexp') { var t = $('expTxt'); if (t) { D.bk = today(); save(); var bb = $('bkBanner'); if (bb) bb.hidden = true; t.focus(); t.select(); try { navigator.clipboard.writeText(t.value).then(function () { toast(tt('Copié', 'تم النسخ')); }, function () { toast(tt('Sélectionné : copiez manuellement.', 'تم التحديد: انسخي يدويًا.')); }); } catch (x) { toast(tt('Sélectionné : copiez manuellement.', 'تم التحديد: انسخي يدويًا.')); } } }
+  else if (a === 'savefile') saveFile();
+  else if (a === 'shareexp') shareExp();
+  else if (a === 'persistask') persistAsk(function (ok) { persistShow(); if (!ok) toast(tt('Le navigateur a refusé pour l’instant. Installer l’application aide souvent.', 'رفض المتصفح حاليًا. تثبيت التطبيق يساعد غالبًا.')); });
+  else if (a === 'copyexp') { var t = $('expTxt'); if (t) { bkDone(); t.focus(); t.select(); try { navigator.clipboard.writeText(t.value).then(function () { toast(tt('Copié', 'تم النسخ')); }, function () { toast(tt('Sélectionné : copiez manuellement.', 'تم التحديد: انسخي يدويًا.')); }); } catch (x) { toast(tt('Sélectionné : copiez manuellement.', 'تم التحديد: انسخي يدويًا.')); } } }
   else if (a === 'doimport') { var raw = ($('impTxt') || {}).value || ''; var r = importData(raw.trim()); if (!r) toast(tt('Fichier non reconnu.', 'ملف غير معروف.')); else { U.tab = 'home'; closeSheet(); render(); toast(tt(r.lessons + ' leçons importées', r.lessons + ' درسًا مستوردًا')); } }
   else if (a === 'sample') { if (cur() && !confirmSample()) return; loadSample(); U.tab = 'home'; closeSheet(); render(); toast(tt('Exemple chargé', 'تم تحميل المثال')); }
   else if (a === 'pm') { U.pm = el.getAttribute('data-v'); render(); }
@@ -1671,6 +1710,6 @@ function histInit() {
     });
   } catch (e) { }
 }
-load(); setLoad(); fillIcons(); render(); cloudInit(); pmResume(); histInit();
+load(); setLoad(); fillIcons(); render(); cloudInit(); pmResume(); histInit(); persistAsk();
 document.addEventListener('visibilitychange', function () { if (document.hidden && CL.ok && CL.dirty) { clearTimeout(CL.timer); cloudPush(); } });
 })();
