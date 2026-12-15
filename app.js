@@ -850,6 +850,11 @@ function prodCard() {
 function setRow(ic, lab, sub, act, extra) { return '<button class="strow" data-act="' + act + '"' + (extra || '') + '><span class="si">' + ic + '</span><span class="stx"><b>' + lab + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><i class="go">›</i></button>'; }
 function setTog(k, ic, lab, sub) { return '<button class="strow" data-act="settog" data-k="' + k + '"><span class="si">' + ic + '</span><span class="stx"><b>' + lab + '</b><small>' + sub + '</small></span><span class="sw' + (SET[k] ? ' on' : '') + '"><i></i></span></button>'; }
 function setStep(k, ic, lab) { return '<div class="strow nb"><span class="si">' + ic + '</span><span class="stx"><b>' + lab + '</b></span><span class="stp"><button data-act="setpm" data-k="' + k + '" data-d="-1">−</button><b>' + SET[k] + ' min</b><button data-act="setpm" data-k="' + k + '" data-d="1">+</button></span></div>'; }
+/* version installée = nom du cache du service worker (VERSION de sw.js), pour vérifier qu'une mise à jour est arrivée */
+function showVer() {
+  var el = $('appVer'); if (!el) return;
+  try { if (!window.caches) { el.textContent = '—'; return; } caches.keys().then(function (ks) { var v = ks.filter(function (k) { return /^sf-v\d+$/.test(k); }).sort(function (x, y) { return (+y.slice(4)) - (+x.slice(4)); })[0]; var e2 = $('appVer'); if (e2) e2.textContent = v ? v.replace('sf-v', 'v') : '—'; }, function () { el.textContent = '—'; }); } catch (e) { el.textContent = '—'; }
+}
 function renderSet() {
   var p = cur(), h = pageTitle('<span class="emj">⚙️</span>', tt('Réglages', 'الإعدادات'));
   h += '<section class="card pg"><h3>🌐 ' + tt('Langue', 'اللغة') + '</h3><div class="seg" style="margin:6px 0 0"><div class="chips"><button data-act="setlang" data-v="fr" class="' + (!ar() ? 'on' : '') + '">Français</button><button data-act="setlang" data-v="ar" class="' + (ar() ? 'on' : '') + '">العربية</button></div></div></section>';
@@ -867,8 +872,9 @@ function renderSet() {
     setRow('📤', tt('Sauvegarde (exporter / importer)', 'النسخ الاحتياطي (تصدير / استيراد)'), '', 'backup') +
     setRow('🧪', tt('Charger l’exemple', 'تحميل المثال'), tt('Données fictives pour essayer', 'بيانات تجريبية'), 'sample') +
     (p ? setRow('♻️', tt('Recommencer à zéro', 'البدء من الصفر'), tt('Garde les leçons, efface l’avancement', 'يُبقي الدروس ويمسح التقدّم'), 'resetask') : '') + '</section>';
-  h += '<section class="card pg"><h3>ℹ️ ' + tt('À propos', 'حول التطبيق') + '</h3><p class="sub" style="margin:0">' + tt('StudyFlow AI : application personnelle d’organisation et de suivi pour le Résidanat. Vos données restent sur cet appareil (et dans la sauvegarde en ligne si elle est activée).', 'StudyFlow AI: تطبيق شخصي للتنظيم والمتابعة لمسابقة الإقامة. بياناتك تبقى على هذا الجهاز (وفي الحفظ السحابي إن كان مفعّلًا).') + '</p></section>';
+  h += '<section class="card pg"><h3>ℹ️ ' + tt('À propos', 'حول التطبيق') + '</h3><p class="sub" style="margin:0">' + tt('StudyFlow AI : application personnelle d’organisation et de suivi pour le Résidanat. Vos données restent sur cet appareil (et dans la sauvegarde en ligne si elle est activée).', 'StudyFlow AI: تطبيق شخصي للتنظيم والمتابعة لمسابقة الإقامة. بياناتك تبقى على هذا الجهاز (وفي الحفظ السحابي إن كان مفعّلًا).') + '</p><p class="sub" style="margin:6px 0 0">' + tt('Version installée : ', 'النسخة المثبّتة: ') + '<b id="appVer">…</b></p></section>';
   $('tab-set').innerHTML = h;
+  showVer();
 }
 function renderAct() {
   $('tab-act').innerHTML = prodCard();
