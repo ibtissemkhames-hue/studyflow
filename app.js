@@ -1601,7 +1601,10 @@ function pmCard() {
   } else if (PR.phase === 'break-done') {
     h = '<div class="pm-ct">☕ ' + tt('Pause terminée', 'انتهت الاستراحة') + '</div>' + btn('pmagain', '▶ ' + tt('Reprendre ', 'استئناف ') + PR.focus + ' min', 'pm-b main') + btn('pmend', tt('Terminer', 'إنهاء'), 'pm-b ghost');
   } else if (PR.phase === 'stop-confirm') {
-    h = '<div class="pm-ct">' + tt('Arrêter la séance ?', 'إيقاف الجلسة؟') + '</div>' + (PR.pend >= 1 ? '<div class="pm-cs">' + tt('Temps écoulé : ', 'الوقت المنقضي: ') + PR.pend + ' min</div>' + btn('pmsavepart', tt('Enregistrer ', 'تسجيل ') + PR.pend + ' min', 'pm-b main') : '') + btn('pmdiscard', tt('Quitter sans enregistrer', 'خروج دون تسجيل'), 'pm-b') + btn('pmresume', tt('Continuer', 'متابعة'), 'pm-b ghost');
+    var es = PR.pes != null ? PR.pes : PR.pend * 60, mx = Math.max(1, Math.ceil(PR.total / 60000));
+    h = '<div class="pm-ct">' + tt('Arrêter la séance ?', 'إيقاف الجلسة؟') + '</div><div class="pm-cs">' + tt('Temps écoulé : ', 'الوقت المنقضي: ') + '<b dir="ltr">' + Math.floor(es / 60) + ' min ' + pad(es % 60) + ' s</b></div>' +
+      '<div class="pm-ed"><span>' + tt('Minutes à enregistrer', 'الدقائق التي ستُسجَّل') + '</span><button type="button" class="pm-pm" data-act="pmmin" data-d="-1" aria-label="-">−</button><input id="pmMin" type="number" inputmode="numeric" min="1" max="' + mx + '" value="' + PR.pend + '"><button type="button" class="pm-pm" data-act="pmmin" data-d="1" aria-label="+">+</button></div>' +
+      btn('pmsavepart', '💾 ' + tt('Enregistrer et quitter', 'تسجيل الوقت والخروج'), 'pm-b main') + btn('pmdiscard', tt('Quitter sans enregistrer', 'خروج دون تسجيل'), 'pm-b') + btn('pmresume', '▶ ' + tt('Continuer la séance', 'متابعة الجلسة'), 'pm-b ghost');
   }
   c.innerHTML = h; c.hidden = !h;
 }
@@ -1611,12 +1614,13 @@ function pmClose() {
   try { if (WL) { WL.release(); WL = null; } } catch (x) { } render();
 }
 function pmPhaseStart(phase, min) { pmKeep(true); PR.phase = phase; PR.total = min * 60000; PR.endAt = Date.now() + PR.total; PR.left = null; PR.pend = 0; pmStore(); var e = $('pomo'); if (e) e.className = 'pmo ' + (phase === 'break' ? 'b' : 'f'); var c = $('pmCard'); if (c) { c.hidden = true; c.innerHTML = ''; } pmTick(); }
-function pmAction(a) {
+function pmAction(a, el) {
   if (!PR) return;
   if (a === 'pmpause') { if (PR.left != null) { PR.endAt = Date.now() + PR.left; PR.left = null; } else PR.left = Math.max(0, PR.endAt - Date.now()); pmStore(); pmTick(); }
-  else if (a === 'pmstop') { if (PR.phase === 'focus') { var cl = PR.left != null ? PR.left : Math.max(0, PR.endAt - Date.now()); PR.left = cl; PR.pend = Math.round((PR.total - cl) / 60000); PR.phase = 'stop-confirm'; pmStore(); pmTick(); pmCard(); } else pmClose(); }
+  else if (a === 'pmstop') { if (PR.phase === 'focus') { var cl = PR.left != null ? PR.left : Math.max(0, PR.endAt - Date.now()); PR.left = cl; PR.pes = Math.max(0, Math.floor((PR.total - cl) / 1000)); PR.pend = Math.round(PR.pes / 60); PR.phase = 'stop-confirm'; pmStore(); pmTick(); pmCard(); } else pmClose(); }
   else if (a === 'pmresume') { PR.phase = 'focus'; PR.endAt = Date.now() + PR.left; PR.left = null; pmStore(); $('pmCard').hidden = true; pmTick(); }
-  else if (a === 'pmsavepart') { pmRecord(PR.pend); pmClose(); }
+  else if (a === 'pmmin') { var mi = $('pmMin'); if (mi) { var mxv = +mi.max || 999; mi.value = Math.min(mxv, Math.max(1, (parseInt(mi.value, 10) || 0) + (+el.dataset.d))); } }
+  else if (a === 'pmsavepart') { var mi2 = $('pmMin'), mv = mi2 ? parseInt(mi2.value, 10) : PR.pend, mxm = Math.max(1, Math.ceil(PR.total / 60000)); if (!(mv >= 1)) { toast(tt('Indiquez au moins 1 minute, ou quittez sans enregistrer.', 'أدخلي دقيقة واحدة على الأقل، أو اخرجي دون تسجيل.')); return; } mv = Math.min(mxm, mv); pmRecord(mv); pmClose(); toast(tt('Enregistré : ', 'تم تسجيل ') + mv + ' min'); }
   else if (a === 'pmdiscard' || a === 'pmend') pmClose();
   else if (a === 'pmbreak') pmPhaseStart('break', pmBrkLen());
   else if (a === 'pmrevdone') { var rid = PR.id; pmClose(); if (!reviewedToday(cur()).some(function (x) { return x.id === rid; })) toggleRev(rid); }
@@ -1662,7 +1666,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'pmmansave') pmManSave();
   else if (a === 'plus') { menu.hidden = true; U.tab = 'set'; render(); window.scrollTo(0, 0); }
   else if (a === 'qa') { var qto = el.getAttribute('data-to'); if (qto === 'plan') { cpSheet(); } else if (qto === 'qcm') { qcmHub(); } else if (qto === 'act') { U.tab = 'act'; render(); window.scrollTo(0, 0); } else { U.tab = qto; render(); window.scrollTo(0, 0); } }
-  else if (/^pm(pause|stop|resume|savepart|discard|end|break|again|done|qcm|fs|revdone)$/.test(a)) pmAction(a);
+  else if (/^pm(pause|stop|resume|savepart|discard|end|break|again|done|qcm|fs|revdone|min)$/.test(a)) pmAction(a, el);
   else if (a === 'stdel') { D.acts = D.acts.filter(function (z) { return z.id !== id; }); save(); render(); if (SS.id) studySheet(SS.id); }
   else if (a === 'dayopen') { DS.pick = ''; daySheet(el.getAttribute('data-d')); }
   else if (a === 'dspick') { DS.pick = id; daySheet(DS.d); }
@@ -1779,7 +1783,7 @@ function histInit() {
     window.addEventListener('popstate', function () {
       var again = function () { try { history.pushState({ sf: 1 }, ''); } catch (e) { } };
       if (sheetOpen()) { sheetBack(); again(); return; }
-      var pm = $('pomo'); if (pm) { again(); toast(tt('Utilisez ✕ pour arrêter la session.', 'استعملي ✕ لإيقاف الجلسة.')); return; }
+      var pm = $('pomo'); if (pm) { again(); if (PR && PR.phase === 'focus') { var sb = pm.querySelector('[data-act=pmstop]'); if (sb) sb.click(); } else if (!(PR && PR.phase === 'stop-confirm')) toast(tt('Utilisez ✕ pour arrêter la session.', 'استعملي ✕ لإيقاف الجلسة.')); return; }
       var mn = $('menu'); if (mn && !mn.hidden) { mn.hidden = true; again(); return; }
       if (U.tab !== 'home') { U.tab = 'home'; render(); window.scrollTo(0, 0); again(); return; }
       if (!HEXIT) { HEXIT = true; again(); toast(tt('Appuyez encore pour quitter.', 'اضغطي مرة أخرى للخروج.')); setTimeout(function () { HEXIT = false; }, 2000); return; }
