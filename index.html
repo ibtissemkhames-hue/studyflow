@@ -124,7 +124,6 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 <div class="prog">
   <button class="sel" data-act="progsheet"><svg class="i"><use href="#i-target"/></svg><span class="nm" id="progName">Résidanat 2027</span><svg class="i dn"><use href="#i-down"/></svg></button>
-  <button class="new" data-act="newprog"><svg class="i"><use href="#i-plus"/></svg><span data-t="new"></span></button>
 </div>
 
 <style>
@@ -710,6 +709,18 @@ nav.nav button.on span{max-width:none;overflow:visible;text-overflow:clip}
 @keyframes celTw{50%{opacity:.25;transform:scale(.7)}}
 @media (prefers-reduced-motion:reduce){.cel>i{display:none}.cel .cc,.cel .medal,.cel u{animation:none}}
 .toast{cursor:pointer;position:fixed;left:50%;transform:translateX(-50%);bottom:112px;background:#1B3A8C;color:#fff;border-radius:999px;padding:10px 18px;font-size:13.500px;z-index:50;max-width:90%;text-align:center}
+
+/* ===== thème rose unifié : boutons principaux roses, bleu foncé seulement pour les titres ===== */
+:root{--btn:#C93A6D;--btn-soft:#FFEAF1}
+.new,.bt.nv,.btn.pr,.sh .big,.pm-b.main{box-shadow:0 5px 12px rgba(201,58,109,.24)}
+.bt.qc{border-color:#F2C2D4}
+.sh .ghost{color:#B02A55}
+.sh select,.sh input[type=date],.sh input[type=text],.sh input[type=search],.sh textarea{border-color:#F1CFDC!important}
+.sh select:focus,.sh input:focus,.sh textarea:focus{outline:2px solid #F4A9C4;outline-offset:0}
+.sh label{color:#8A5A6E}
+.sh{border-top:4px solid #FFD3E2}
+#setPomo>summary::-webkit-details-marker{display:none}
+#setPomo>summary{border-top:0}
 </style>
 <nav class="nav" aria-label="Navigation"><div class="in" id="nav">
   <button data-act="tab" data-tab="home" class="on"><svg class="i fillable"><use href="#i-home"/></svg><span data-t="nHome"></span></button>
