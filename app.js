@@ -638,13 +638,13 @@ function hiSheet() {
 }
 /* objectif personnel (carte « Mon objectif » en haut de l'accueil) : vide = texte par défaut */
 var AIMMAX = 120, AIMRMAX = 20;
-function aimText() { return (D.aim || '').trim() || tt('Réussir le Résidanat avec un rang honorable', 'النجاح في مسابقة الإقامة بمرتبة مشرّفة'); }
+function aimText() { return (D.aim || '').trim() || tt('Réussir le concours et obtenir un classement honorable', 'النجاح في المسابقة وتحقيق مرتبة مشرّفة'); }
 function aimRank() { return D.aimR === '-' ? '' : ((D.aimR || '').trim() || 'TOP 20'); }
 function aimSheet() {
   SHR = aimSheet;
   var inp = 'width:100%;border-radius:14px;border:1.5px solid var(--bd);font:inherit;font-size:16px;padding:10px 12px;margin:6px 0';
   sheet('<h3>🏆 ' + tt('Mon objectif', 'هدفي') + '</h3><p class="sub" style="margin-bottom:6px">' + tt('S’affiche en haut de l’accueil pour garder le cap. Laissez vide pour le texte par défaut.', 'يظهر في أعلى الصفحة الرئيسية ليذكّرك بهدفك. اتركيه فارغًا للنص الافتراضي.') + '</p>' +
-    '<label class="sub">' + tt('Mon objectif', 'هدفي') + '</label><textarea id="aimIn" dir="auto" maxlength="' + AIMMAX + '" rows="2" placeholder="' + esc(tt('Réussir le Résidanat avec un rang honorable', 'النجاح في مسابقة الإقامة بمرتبة مشرّفة')) + '" style="' + inp + ';resize:none">' + esc(D.aim || '') + '</textarea>' +
+    '<label class="sub">' + tt('Mon objectif', 'هدفي') + '</label><textarea id="aimIn" dir="auto" maxlength="' + AIMMAX + '" rows="2" placeholder="' + esc(tt('Réussir le concours et obtenir un classement honorable', 'النجاح في المسابقة وتحقيق مرتبة مشرّفة')) + '" style="' + inp + ';resize:none">' + esc(D.aim || '') + '</textarea>' +
     '<label class="sub">' + tt('Classement visé (ex. TOP 20, TOP 10, Major)', 'المرتبة المطلوبة (مثلًا TOP 20، TOP 10، الأولى)') + '</label><input id="aimRIn" dir="auto" maxlength="' + AIMRMAX + '" placeholder="TOP 20" value="' + esc(D.aimR === '-' ? '' : (D.aimR || '')) + '" style="' + inp + ';height:48px">' +
     '<label class="strow" style="cursor:pointer;display:flex;align-items:center;gap:12px"><span class="si">🏅</span><span class="stx"><b>' + tt('Afficher le classement', 'إظهار المرتبة') + '</b></span><input type="checkbox" id="aimROn"' + (D.aimR === '-' ? '' : ' checked') + ' style="width:22px;height:22px;accent-color:var(--btn)"></label>' +
     '<label class="strow" style="cursor:pointer;display:flex;align-items:center;gap:12px"><span class="si">👁️</span><span class="stx"><b>' + tt('Afficher la carte sur l’accueil', 'إظهار البطاقة في الرئيسية') + '</b></span><input type="checkbox" id="aimOn"' + (D.aimOff ? '' : ' checked') + ' style="width:22px;height:22px;accent-color:var(--btn)"></label>' +
