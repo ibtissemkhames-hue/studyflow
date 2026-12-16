@@ -624,11 +624,11 @@ window.addEventListener('resize', function () { fitHome(); });
 var HIMAX = 120;
 function hiDefault() {
   var h = new Date().getHours(), soir = h >= 18 || h < 5;
-  return tt((soir ? 'Bonsoir' : 'Bonjour') + ', notre future résidente en ophtalmologie 👩‍⚕️✨', (soir ? 'مساء الخير' : 'صباح الخير') + ' يا طبيبتنا المقيمة المستقبلية في طب العيون 👩‍⚕️✨');
+  return tt((soir ? 'Bonsoir' : 'Bonjour') + ' 👋 Bon courage pour vos études ✨', (soir ? 'مساء الخير' : 'صباح الخير') + ' 👋 بالتوفيق في دراستك ✨');
 }
 function hiText() { return (D.hi || '').trim() || hiDefault(); }
 function hiSheet() {
-  var sug = [tt('Bienvenue, future résidente en ophtalmologie 👁️', 'مرحبًا يا مقيمة طب العيون المستقبلية 👁️'), tt('Bonjour Dr ! Une leçon à la fois 🌸', 'صباح الخير يا دكتورة! درس بعد درس 🌸'), tt('Courage, l’ophtalmologie t’attend ✨', 'بالتوفيق، طب العيون في انتظارك ✨')];
+  var sug = [tt('Bienvenue ! Une leçon à la fois 🌸', 'مرحبًا! درس بعد درس 🌸'), tt('Bonjour Dr ! On continue ✨', 'صباح الخير يا دكتورة! نواصل ✨'), tt('Courage, ton objectif t’attend 🏆', 'بالتوفيق، هدفك في انتظارك 🏆')];
   SHR = hiSheet;
   sheet('<h3>👋 ' + tt('Message d’accueil', 'رسالة الترحيب') + '</h3><p class="sub" style="margin-bottom:6px">' + tt('S’affiche en haut de l’accueil. Laissez vide pour le message par défaut (Bonjour / Bonsoir selon l’heure).', 'تظهر في أعلى الصفحة الرئيسية. اتركيها فارغة لتظهر الرسالة الافتراضية (صباح/مساء الخير حسب الوقت).') + '</p>' +
     '<textarea id="hiIn" dir="auto" maxlength="' + HIMAX + '" rows="2" placeholder="' + esc(hiDefault()) + '" style="width:100%;border-radius:14px;border:1.5px solid var(--bd);font:inherit;font-size:16px;padding:10px 12px;margin:6px 0;resize:none">' + esc(D.hi || '') + '</textarea>' +
@@ -638,15 +638,14 @@ function hiSheet() {
 }
 /* objectif personnel (carte « Mon objectif » en haut de l'accueil) : vide = texte par défaut */
 var AIMMAX = 120, AIMRMAX = 20;
-function aimText() { return (D.aim || '').trim() || tt('Réussir le concours et obtenir un classement honorable', 'النجاح في المسابقة وتحقيق مرتبة مشرّفة'); }
-function aimRank() { return D.aimR === '-' ? '' : ((D.aimR || '').trim() || 'TOP 20'); }
+function aimText() { return (D.aim || '').trim(); }
+function aimRank() { return D.aimR === '-' ? '' : (D.aimR || '').trim(); }
 function aimSheet() {
   SHR = aimSheet;
   var inp = 'width:100%;border-radius:14px;border:1.5px solid var(--bd);font:inherit;font-size:16px;padding:10px 12px;margin:6px 0';
-  sheet('<h3>🏆 ' + tt('Mon objectif', 'هدفي') + '</h3><p class="sub" style="margin-bottom:6px">' + tt('S’affiche en haut de l’accueil pour garder le cap. Laissez vide pour le texte par défaut.', 'يظهر في أعلى الصفحة الرئيسية ليذكّرك بهدفك. اتركيه فارغًا للنص الافتراضي.') + '</p>' +
-    '<label class="sub">' + tt('Mon objectif', 'هدفي') + '</label><textarea id="aimIn" dir="auto" maxlength="' + AIMMAX + '" rows="2" placeholder="' + esc(tt('Réussir le concours et obtenir un classement honorable', 'النجاح في المسابقة وتحقيق مرتبة مشرّفة')) + '" style="' + inp + ';resize:none">' + esc(D.aim || '') + '</textarea>' +
-    '<label class="sub">' + tt('Classement visé (ex. TOP 20, TOP 10, Major)', 'المرتبة المطلوبة (مثلًا TOP 20، TOP 10، الأولى)') + '</label><input id="aimRIn" dir="auto" maxlength="' + AIMRMAX + '" placeholder="TOP 20" value="' + esc(D.aimR === '-' ? '' : (D.aimR || '')) + '" style="' + inp + ';height:48px">' +
-    '<label class="strow" style="cursor:pointer;display:flex;align-items:center;gap:12px"><span class="si">🏅</span><span class="stx"><b>' + tt('Afficher le classement', 'إظهار المرتبة') + '</b></span><input type="checkbox" id="aimROn"' + (D.aimR === '-' ? '' : ' checked') + ' style="width:22px;height:22px;accent-color:var(--btn)"></label>' +
+  sheet('<h3>🏆 ' + tt('Mon objectif', 'هدفي') + '</h3><p class="sub" style="margin-bottom:6px">' + tt('S’affiche en haut de l’accueil pour garder le cap. Écrivez-le avec vos propres mots.', 'يظهر في أعلى الصفحة الرئيسية ليذكّرك بهدفك. اكتبيه بكلماتك.') + '</p>' +
+    '<label class="sub">' + tt('Mon objectif', 'هدفي') + '</label><textarea id="aimIn" dir="auto" maxlength="' + AIMMAX + '" rows="2" placeholder="' + esc(tt('Ex. : réussir mon concours', 'مثال: النجاح في مسابقتي')) + '" style="' + inp + ';resize:none">' + esc(D.aim || '') + '</textarea>' +
+    '<label class="sub">' + tt('Classement visé (facultatif, ex. TOP 20)', 'المرتبة المطلوبة (اختياري، مثلًا TOP 20)') + '</label><input id="aimRIn" dir="auto" maxlength="' + AIMRMAX + '" placeholder="TOP 20" value="' + esc(aimRank()) + '" style="' + inp + ';height:48px">' +
     '<label class="strow" style="cursor:pointer;display:flex;align-items:center;gap:12px"><span class="si">👁️</span><span class="stx"><b>' + tt('Afficher la carte sur l’accueil', 'إظهار البطاقة في الرئيسية') + '</b></span><input type="checkbox" id="aimOn"' + (D.aimOff ? '' : ' checked') + ' style="width:22px;height:22px;accent-color:var(--btn)"></label>' +
     '<div class="row"><button class="ghost" data-act="close">' + tt('Annuler', 'إلغاء') + '</button><button class="big" data-act="aimsave">' + tt('Enregistrer', 'حفظ') + '</button></div>');
 }
@@ -655,7 +654,7 @@ function renderHome() {
   $('todayDate').textContent = fmt(td, { weekday: 'long', day: 'numeric', month: 'long' }) + ' 📋'; $('todayDate').setAttribute('data-act', 'dayopen'); $('todayDate').setAttribute('data-d', td); $('todayDate').style.cursor = 'pointer';
   $('quoteTxt').textContent = QUOTES[D.q % QUOTES.length][D.lang];
   var hl = $('hello'); if (hl) { hl.hidden = !!D.hiOff; $('helloTxt').textContent = hiText(); }
-  var am = $('aim'); if (am) { am.hidden = !!D.aimOff; $('aimTxt').textContent = aimText(); var ar0 = aimRank(); $('aimRk').textContent = ar0; $('aimRk').hidden = !ar0; }
+  var am = $('aim'); if (am) { am.hidden = !!D.aimOff; var at0 = aimText(); $('aimTxt').textContent = at0 || tt('Touchez ici pour écrire votre objectif ✍️', 'اضغطي هنا لكتابة هدفك ✍️'); am.classList.toggle('empty', !at0); var ar0 = aimRank(); $('aimRk').textContent = ar0; $('aimRk').hidden = !ar0; }
   var tm = minutesOn(td, td);
   $('nMin').textContent = ar() ? fmtTotal(tm) : fmtMin(tm); $('minU').textContent = '';
   var sk = studyStreak(), mt = minutesOn(td, td);
@@ -952,7 +951,7 @@ function renderSet() {
     setRow('📋', tt('Objectif hebdomadaire de QCM', 'هدف QCM الأسبوعي'), '', 'qgedit') +
     setRow('➕', tt('Ajouter une leçon', 'إضافة درس'), '', 'addles') +
     setRow('🆕', tt('Nouveau programme', 'برنامج جديد'), '', 'newprog') + '</section>';
-  h += '<section class="card pg">' + setRow('🏆', tt('Mon objectif', 'هدفي'), esc(aimText()) + (aimRank() ? ' · ' + esc(aimRank()) : '') + (D.aimOff ? ' · ' + tt('masqué', 'مخفي') : ''), 'aimedit') + setRow('👋', tt('Message d’accueil', 'رسالة الترحيب'), esc(hiText()) + (D.hiOff ? ' · ' + tt('masqué', 'مخفية') : ''), 'hiedit') + '</section>';
+  h += '<section class="card pg">' + setRow('🏆', tt('Mon objectif', 'هدفي'), (esc(aimText()) || tt('Pas encore écrit', 'لم يُكتب بعد')) + (aimRank() ? ' · ' + esc(aimRank()) : '') + (D.aimOff ? ' · ' + tt('masqué', 'مخفي') : ''), 'aimedit') + setRow('👋', tt('Message d’accueil', 'رسالة الترحيب'), esc(hiText()) + (D.hiOff ? ' · ' + tt('masqué', 'مخفية') : ''), 'hiedit') + '</section>';
   h += '<section class="card pg"><details id="setPomo"' + (U.pmSet ? ' open' : '') + '><summary class="strow" style="list-style:none;cursor:pointer"><span class="si">🍅</span><span class="stx"><b>Pomodoro</b><small>' + tt('Durées, son, vibration, arrière-plan…', 'المدد، الصوت، الاهتزاز، الخلفية…') + '</small></span><span style="color:#C23B73;font-weight:700">' + (U.pmSet ? '⌄' : '›') + '</span></summary>' + setStep('focus', '🍅', tt('Durée de focus', 'مدة التركيز')) + setStep('brk', '☕', tt('Pause courte', 'الاستراحة القصيرة')) + setStep('lbrk', '🌙', tt('Pause longue (toutes les 4 sessions)', 'الاستراحة الطويلة (كل 4 جلسات)')) +
     setTog('snd', '🔔', tt('Son de fin', 'صوت النهاية'), tt('Bip à la fin de chaque phase', 'نغمة عند نهاية كل مرحلة')) + setTog('vib', '📳', tt('Vibration', 'الاهتزاز'), tt('Selon le téléphone', 'حسب الهاتف')) + setTog('wake', '🔆', tt('Écran allumé', 'إبقاء الشاشة مضاءة'), tt('Pendant une session', 'أثناء الجلسة')) + setTog('bg', '📲', tt('Continuer en arrière-plan', 'العمل في الخلفية'), tt('Garde la minuterie active quand l’écran est verrouillé', 'يُبقي المؤقّت يعمل عند قفل الشاشة')) + setTog('ntf', '🔔', tt('Notification de fin', 'إشعار النهاية'), tt('Quand l’application est en arrière-plan', 'عندما يكون التطبيق في الخلفية')) +
     '<div class="sub" style="margin-top:6px">' + tt('Ces réglages sont gardés sur cet appareil.', 'تُحفظ هذه الإعدادات على هذا الجهاز.') + '</div></details></section>';
@@ -1803,7 +1802,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'wgedit') goalSheet();
   else if (a === 'hiedit') hiSheet();
   else if (a === 'aimedit') aimSheet();
-  else if (a === 'aimsave') { var cl1 = function (v, n) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, n); }; D.aim = cl1(($('aimIn') || {}).value, AIMMAX); D.aimR = ($('aimROn') && !$('aimROn').checked) ? '-' : cl1(($('aimRIn') || {}).value, AIMRMAX); D.aimOff = ($('aimOn') && !$('aimOn').checked) ? 1 : 0; save(); closeSheet(); render(); toast(tt('Objectif enregistré 🏆', 'تم حفظ هدفك 🏆')); }
+  else if (a === 'aimsave') { var cl1 = function (v, n) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, n); }; D.aim = cl1(($('aimIn') || {}).value, AIMMAX); D.aimR = cl1(($('aimRIn') || {}).value, AIMRMAX); D.aimOff = ($('aimOn') && !$('aimOn').checked) ? 1 : 0; save(); closeSheet(); render(); toast(tt('Objectif enregistré 🏆', 'تم حفظ هدفك 🏆')); }
   else if (a === 'pkall') { U.pkAll = !U.pkAll; render(); }
   else if (a === 'hichip') { var hin = $('hiIn'); if (hin) { hin.value = el.getAttribute('data-v') || ''; hin.focus(); } }
   else if (a === 'hisave') { var hv = (($('hiIn') || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, HIMAX); D.hi = hv; D.hiOff = ($('hiOn') && !$('hiOn').checked) ? 1 : 0; save(); closeSheet(); render(); toast(tt('Message d’accueil enregistré', 'تم حفظ رسالة الترحيب')); }
