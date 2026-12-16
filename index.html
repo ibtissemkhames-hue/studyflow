@@ -157,16 +157,10 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .new svg{width:16px;height:16px}
 </style>
 <div class="aimw" id="aimw">
+<img class="aim-art" src="banniere-livres.webp" alt="">
 <button class="hello" id="hello" data-act="hiedit" hidden><span id="helloTxt" dir="auto"></span><svg class="i"><use href="#i-pen"/></svg></button>
 <button class="aim" id="aim" data-act="aimedit" hidden><span class="aim-ic" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset=".55" stop-color="#F5B829"/><stop offset="1" stop-color="#D98E0B"/></linearGradient></defs><path d="M18 10h28v14c0 9-6.3 16-14 16s-14-7-14-16z" fill="url(#gGold)"/><path d="M18 14H10c0 9 4 14 10 15M46 14h8c0 9-4 14-10 15" fill="none" stroke="#E7A516" stroke-width="4" stroke-linecap="round"/><path d="M28 40h8v8h-8z" fill="#E7A516"/><rect x="20" y="48" width="24" height="7" rx="3" fill="#C93A6D"/><path d="M32 16l2.6 5.3 5.8.8-4.2 4.1 1 5.8L32 29.3 26.8 32l1-5.8-4.2-4.1 5.8-.8z" fill="#fff"/><path d="M22 13c0 6 1 10 3 13" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></span><span class="aim-tx"><small>🎯 <span data-t="aimLbl">Mon objectif</span></small><b id="aimTxt" dir="auto"></b></span><span class="aim-rk" id="aimRk" dir="auto"></span></button>
 </div>
-<section class="quote" aria-label="Pensée du jour">
-  <div class="bg"><img src="fond-banniere.webp" alt=""></div>
-  <img class="lf" src="feuille-2.webp" alt="">
-  <p class="txt" id="quoteTxt" style="margin:0"></p>
-  <img class="art" src="banniere-livres.webp" alt="">
-  <button class="again" data-act="quote" data-t-aria="again" aria-label="Une autre"><svg class="i"><use href="#i-refresh"/></svg></button>
-</section>
 
 
 <style>
@@ -261,11 +255,19 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   </div>
 </section>
 
+<div class="stcap" data-t="todayCap"></div>
+<div class="stats">
+  <div class="st a"><div class="t"><svg class="i"><use href="#i-book"/></svg><div class="n" id="nLec">726</div></div><div class="lb" data-t="lessons"></div><div class="sb" id="sbLec"></div></div>
+  <div class="st b"><div class="t"><svg class="i"><use href="#i-clip"/></svg><div class="n" id="nQcm">0</div></div><div class="lb" data-t="qcmLbl"></div><div class="sb" id="sbQcm"></div></div>
+  <div class="st c"><div class="t"><svg class="i"><use href="#i-clock"/></svg><div class="n"><span id="nMin">0</span><small id="minU"> min</small></div></div><div class="lb" data-t="studyToday"></div><div class="sb">&nbsp;</div></div>
+  <div class="st d"><div class="t"><svg class="i"><use href="#i-refresh"/></svg><div class="n" id="nRevD">0</div></div><div class="lb" data-t="revLbl"></div><div class="sb" id="sbRev"></div></div>
+</div>
+
 <div class="qa">
   <button class="qt t1" data-act="pomo"><span class="qi" data-ic="pomodoro" data-em="⏰"></span><b data-t="qaPomo"></b><small data-t="qaPomoS"></small><i class="go">›</i></button>
   <button class="qt t2" data-act="qa" data-to="plan"><span class="qi" data-ic="cours" data-em="📚"></span><b data-t="qaCours"></b><small data-t="qaCoursS"></small><i class="go">›</i></button>
   <button class="qt t3" data-act="qa" data-to="qcm"><span class="qi" data-ic="qcm" data-em="📋"></span><b data-t="qaQcm"></b><small data-t="qaQcmS"></small><i class="go">›</i></button>
-  <button class="qt t4" data-act="finalrev"><span class="qi" data-ic="final" data-em="🏁"></span><b data-t="qaStats"></b><small data-t="qaStatsS"></small><i class="go">›</i></button>
+  <button class="qt t4" data-act="tasks"><span class="qi" data-ic="today" data-em="📋"></span><span class="qcnt" id="qaCnt" hidden></span><b data-t="qaStats"></b><small data-t="qaStatsS"></small><i class="go">›</i></button>
 </div>
 
 <button class="late" id="lateBtn" data-act="late">
@@ -340,13 +342,6 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 <div class="pace" id="pace" hidden></div>
 <button class="wgc" id="wgCard" data-act="wgedit" hidden></button>
-<div class="stcap" data-t="todayCap"></div>
-<div class="stats">
-  <div class="st a"><div class="t"><svg class="i"><use href="#i-book"/></svg><div class="n" id="nLec">726</div></div><div class="lb" data-t="lessons"></div><div class="sb" id="sbLec"></div></div>
-  <div class="st b"><div class="t"><svg class="i"><use href="#i-clip"/></svg><div class="n" id="nQcm">0</div></div><div class="lb" data-t="qcmLbl"></div><div class="sb" id="sbQcm"></div></div>
-  <div class="st c"><div class="t"><svg class="i"><use href="#i-clock"/></svg><div class="n"><span id="nMin">0</span><small id="minU"> min</small></div></div><div class="lb" data-t="studyToday"></div><div class="sb">&nbsp;</div></div>
-  <div class="st d"><div class="t"><svg class="i"><use href="#i-refresh"/></svg><div class="n" id="nRevD">0</div></div><div class="lb" data-t="revLbl"></div><div class="sb" id="sbRev"></div></div>
-</div>
 
 
 
@@ -884,6 +879,18 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .td .hh .dd{font-size:11.5px}
 .cnt{font-size:13px;padding:5px 8px 5px 11px}
 [dir=rtl] .cnt{padding:5px 11px 5px 8px}
+</style>
+<style>
+/* carte accueil + objectif avec l'illustration des livres */
+.aimw{position:relative;overflow:hidden;padding-inline-end:90px;min-height:84px}
+.aim-art{position:absolute;inset-inline-end:6px;bottom:4px;height:58px;width:auto;pointer-events:none}
+.aimw .hello{padding-inline-end:0}
+[dir=rtl] .aim-tx b{text-align:right}
+[dir=rtl] .aim-art{transform:scaleX(-1)}
+.aimw .hello{position:relative;z-index:1}
+/* pastille du nombre de tâches sur la tuile */
+.qt .qcnt{position:absolute;top:5px;inset-inline-end:7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--btn);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center}
+.stcap{margin:4px 4px 5px}
 </style>
 </body>
 </html>
