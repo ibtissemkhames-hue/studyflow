@@ -9,10 +9,10 @@ var U = { tab: 'home', pm: 'w', pw: '', pmo: '', sel: '' };
 var T = {
   fr: { tag: 'Planifier · Réviser · Réussir', sample: '', menuNote: 'Menu', new: 'Nouveau', days: 'jours', before: 'avant l’examen', global: 'Progression globale', lessons: 'Leçons étudiées', qcmLbl: 'QCM résolus', todayCap: 'Aujourd\u2019hui', revLbl: 'Révisions faites', addTimeBtn: 'Temps d’étude', studyToday: 'Temps d\u2019étude', addMin: '+ Ajouter',
     lateSub: 'Voir le plan de rattrapage', today: 'Vos tâches d’aujourd’hui', newCourses: 'Nouveaux cours', reviews: 'Révisions du jour', qcmLate: 'QCM à faire (leçons étudiées)', heavy: 'Jour chargé', fullPlan: 'Voir le plan complet',
-    nHome: 'Accueil', nPlan: 'Plan', nRev: 'Révisions', nAct: 'Progrès', nPlus: 'Réglages', qaTitle: 'Accès rapide', aimLbl: 'Mon objectif', seeAll: 'Voir tout', qaPomo: 'Pomodoro', qaPomoS: 'Concentrez-vous', qaCours: 'Mes cours', qaCoursS: 'Étudiez vos leçons', qaQcm: 'QCM', qaQcmS: 'Testez vos acquis', qaStats: 'Révision finale', qaStatsS: 'Dernières semaines', again: 'Une autre pensée', addTime: 'Ajouter du temps d’étude' },
+    nHome: 'Accueil', nPlan: 'Plan', nRev: 'Révisions', nAct: 'Progrès', nPlus: 'Réglages', qaTitle: 'Accès rapide', aimLbl: 'Mon objectif', seeAll: 'Voir tout', qaPomo: 'Pomodoro', qaPomoS: 'Concentrez-vous', qaCours: 'Mes cours', qaCoursS: 'Étudiez vos leçons', qaQcm: 'QCM', qaQcmS: 'Testez vos acquis', qaStats: 'Mes tâches', qaStatsS: 'Aujourd’hui', again: 'Une autre pensée', addTime: 'Ajouter du temps d’étude' },
   ar: { tag: 'خطّط · راجع · انجح', sample: '', menuNote: 'القائمة', new: 'جديد', days: 'يومًا', before: 'قبل الامتحان', global: 'التقدم العام', lessons: 'الدروس المدروسة', qcmLbl: 'QCM محلولة', todayCap: 'اليوم', revLbl: 'المراجعات المنجزة', addTimeBtn: 'وقت الدراسة', studyToday: 'وقت الدراسة', addMin: '+ إضافة',
     lateSub: 'عرض خطة التعويض', today: 'مهام اليوم', newCourses: 'دروس جديدة', reviews: 'مراجعات اليوم', qcmLate: 'QCM متأخرة (دروس مدروسة)', heavy: 'يوم مزدحم', fullPlan: 'عرض الخطة كاملة',
-    nHome: 'الرئيسية', nPlan: 'الخطة', nRev: 'المراجعات', nAct: 'التقدّم', nPlus: 'الإعدادات', qaTitle: 'وصول سريع', aimLbl: 'هدفي', seeAll: 'عرض الكل', qaPomo: 'بومودورو', qaPomoS: 'ركّزي', qaCours: 'دروسي', qaCoursS: 'ادرسي دروسك', qaQcm: 'QCM', qaQcmS: 'اختبري نفسك', qaStats: 'المراجعة النهائية', qaStatsS: 'الأسابيع الأخيرة', again: 'عبارة أخرى', addTime: 'إضافة وقت دراسة' }
+    nHome: 'الرئيسية', nPlan: 'الخطة', nRev: 'المراجعات', nAct: 'التقدّم', nPlus: 'الإعدادات', qaTitle: 'وصول سريع', aimLbl: 'هدفي', seeAll: 'عرض الكل', qaPomo: 'بومودورو', qaPomoS: 'ركّزي', qaCours: 'دروسي', qaCoursS: 'ادرسي دروسك', qaQcm: 'QCM', qaQcmS: 'اختبري نفسك', qaStats: 'مهامي', qaStatsS: 'اليوم', again: 'عبارة أخرى', addTime: 'إضافة وقت دراسة' }
 };
 var QUOTES = [
   { fr: 'Chaque petit effort vous rapproche de votre objectif.', ar: 'كل جهد صغير يقرّبك من هدفك.' },
@@ -649,10 +649,26 @@ function aimSheet() {
     '<label class="strow" style="cursor:pointer;display:flex;align-items:center;gap:12px"><span class="si">👁️</span><span class="stx"><b>' + tt('Afficher la carte sur l’accueil', 'إظهار البطاقة في الرئيسية') + '</b></span><input type="checkbox" id="aimOn"' + (D.aimOff ? '' : ' checked') + ' style="width:22px;height:22px;accent-color:var(--btn)"></label>' +
     '<div class="row"><button class="ghost" data-act="close">' + tt('Annuler', 'إلغاء') + '</button><button class="big" data-act="aimsave">' + tt('Enregistrer', 'حفظ') + '</button></div>');
 }
+/* liste des leçons en retard, puis le bouton de replanification */
+function lateSheet() {
+  var p = cur(); if (!p) return; var ll = lateLessons(p); SHR = lateSheet;
+  var h = '<h3>⚠️ ' + tt(ll.length + ' leçon(s) en retard', ll.length + ' درس متأخر') + '</h3><p class="sub" style="margin-bottom:6px">' + tt('Dans l’ordre du plan. Touchez une leçon pour l’ouvrir.', 'حسب ترتيب الخطة. اضغطي على درس لفتحه.') + '</p>';
+  h += ll.map(function (o) { return '<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--bd)"><button data-act="les" data-id="' + esc(o.l.id) + '" style="flex:1;min-width:0;text-align:start"><b dir="auto" style="display:block;font-weight:500;font-size:14px;line-height:1.3">' + esc(o.l.t) + '</b><small class="sub">' + tt('prévue le ', 'مقررة يوم ') + esc(fdate(o.d)) + ' · ' + tt('retard : ', 'تأخّر: ') + daysBetween(o.d, today()) + tt(' j', ' يوم') + '</small></button><button class="bt nv" data-act="study" data-id="' + esc(o.l.id) + '" style="flex:none">' + tt('Étudier', 'ادرسي') + '</button></div>'; }).join('') || '<p class="sub">' + tt('Aucune leçon en retard 🎉', 'لا توجد دروس متأخرة 🎉') + '</p>';
+  if (ll.length) h += '<button class="btn pr wide" style="margin-top:12px" data-act="replan">📅 ' + tt('Replanifier (plan de rattrapage)', 'إعادة جدولة الخطة (خطة الاستدراك)') + '</button><p class="sub" style="margin:6px 2px 0">' + tt('Les leçons restantes sont décalées vers l’avant, dans le même ordre. Un aperçu s’affiche avant toute modification.', 'تُزاح الدروس المتبقية إلى الأمام بنفس الترتيب. يظهر عرض مسبق قبل أي تغيير.') + '</p>';
+  h += '<div class="row" style="margin-top:12px"><button class="ghost" data-act="close">' + tt('Fermer', 'إغلاق') + '</button></div>';
+  sheet(h);
+}
+/* tâches du jour dans une fenêtre : copie de la carte « Vos tâches d'aujourd'hui » (mêmes boutons) */
+function tasksSheet() {
+  SHR = tasksSheet; var td = $('today'); if (!td) return;
+  var parts = ['qLate', 'noProg', 'empty', 'secNew', 'secQcm', 'secRev'].map(function (k) { var e = $(k); return e && !e.hidden ? e.outerHTML : ''; }).join('');
+  parts = parts.replace(/\sid="[^"]*"/g, '');
+  sheet('<h3>' + icHtml('today', '📋') + tt('Mes tâches d’aujourd’hui', 'مهامي اليوم') + '</h3><div class="sub" style="margin:-2px 0 8px">' + esc(fmt(today(), { weekday: 'long', day: 'numeric', month: 'long' })) + '</div><div class="td" style="padding:0;border:0;box-shadow:none;background:none">' + parts + '</div>' +
+    '<div class="row" style="margin-top:12px"><button class="ghost" data-act="close">' + tt('Fermer', 'إغلاق') + '</button><button class="big" data-act="tab" data-tab="plan">' + tt('Voir le plan', 'عرض الخطة') + '</button></div>');
+}
 function renderHome() {
   var p = cur(), td = today(), now = new Date();
   $('todayDate').textContent = fmt(td, { weekday: 'long', day: 'numeric', month: 'long' }) + ' 📋'; $('todayDate').setAttribute('data-act', 'dayopen'); $('todayDate').setAttribute('data-d', td); $('todayDate').style.cursor = 'pointer';
-  $('quoteTxt').textContent = QUOTES[D.q % QUOTES.length][D.lang]; var qs0 = document.querySelector('#tab-home .quote'); if (qs0) qs0.hidden = !!D.qtOff;
   var hl = $('hello'); if (hl) { hl.hidden = !!D.hiOff; $('helloTxt').textContent = hiText(); }
   var am = $('aim'); if (am) { am.hidden = !!D.aimOff; var at0 = aimText(), ar0 = aimRank(), rko = !at0 && !!ar0; $('aimTxt').textContent = at0 || ar0 || tt('Touchez ici pour indiquer le classement visé ✍️', 'اضغطي هنا لتحديد المرتبة التي تطمحين إليها ✍️'); am.classList.toggle('empty', !at0 && !ar0); am.classList.toggle('rkonly', rko); $('aimRk').textContent = ar0; $('aimRk').hidden = !ar0 || rko; }
   var aw = $('aimw'); if (aw && am && hl) { aw.hidden = am.hidden && hl.hidden; aw.classList.toggle('empty', !am.hidden && !aimText() && !aimRank()); }
@@ -670,7 +686,7 @@ function renderHome() {
   if (!p) {
     $('pace').hidden = true; $('bkBanner').hidden = true; $('wgCard').hidden = true;
     $('ringSub').textContent = ''; $('nLec').textContent = '0'; $('nQcm').textContent = '0'; $('sbLec').textContent = ''; $('sbQcm').textContent = ''; $('pct').textContent = '0%'; setGauge(0, 0);
-    $('sampleNote').hidden = true; lateBtn.hidden = true; if ($('qLate')) $('qLate').hidden = true; if ($('secQcm')) $('secQcm').hidden = true; $('secNew').hidden = true; $('secRev').hidden = true; $('empty').hidden = true; $('cnt').textContent = '0';
+    $('sampleNote').hidden = true; lateBtn.hidden = true; if ($('qaCnt')) $('qaCnt').hidden = true; if ($('qLate')) $('qLate').hidden = true; if ($('secQcm')) $('secQcm').hidden = true; $('secNew').hidden = true; $('secRev').hidden = true; $('empty').hidden = true; $('cnt').textContent = '0';
     np.hidden = false; np.innerHTML = '<p>' + tt('Aucun programme pour l’instant. Importez la sauvegarde de l’ancienne version pour retrouver vos leçons, ou essayez avec un exemple.', 'لا يوجد برنامج بعد. استوردي النسخة الاحتياطية من الإصدار القديم لتجدي دروسك، أو جرّبي مثالًا.') + '</p><button class="btn pr" data-act="backup">' + tt('Importer ma sauvegarde', 'استيراد نسختي الاحتياطية') + '</button><button class="btn" data-act="sample">' + tt('Essayer avec un exemple', 'تجربة بمثال') + '</button>';
     return;
   }
@@ -707,6 +723,7 @@ function renderHome() {
   var lrN = lateReviews(p).length; if (lrN) h += '<div class="sub" style="padding:6px 2px 8px">⏳ ' + (ar() ? (lrN + ' مراجعة متأخرة ستُستأنف يوم الراحة (أو افتحي تبويب المراجعات لإنجازها الآن)') : (lrN + ' révision(s) en retard reprises le jour de repos (ou ouvrez l’onglet Révisions pour les faire maintenant)')) + '</div>';
   $('listRev').innerHTML = h || '<div class="sub" style="padding:6px 2px 8px">' + tt('Aucune révision due aujourd’hui.', 'لا توجد مراجعات مستحقة اليوم.') + '</div>';
   $('cnt').textContent = pend + (ar() ? ' مهام' : (pend > 1 ? ' tâches' : ' tâche'));
+  var qc = $('qaCnt'); if (qc) { qc.textContent = pend; qc.hidden = !(pend > 0); }
   var em = $('empty'), nxD = ''; D.tasks.forEach(function (t) { if (t.st && !t.x && t.d > td && (!nxD || t.d < nxD)) nxD = t.d; });
   celCheck(p, news, rdone, pend);
   var nothing = pend === 0 && !news.length && !rdone.length;
@@ -952,7 +969,7 @@ function renderSet() {
     setRow('📋', tt('Objectif hebdomadaire de QCM', 'هدف QCM الأسبوعي'), '', 'qgedit') +
     setRow('➕', tt('Ajouter une leçon', 'إضافة درس'), '', 'addles') +
     setRow('🆕', tt('Nouveau programme', 'برنامج جديد'), '', 'newprog') + '</section>';
-  h += '<section class="card pg">' + setRow('🏆', tt('Mon objectif', 'هدفي'), ([esc(aimRank()), esc(aimText())].filter(Boolean).join(' · ') || tt('Pas encore indiqué', 'لم يُحدَّد بعد')) + (D.aimOff ? ' · ' + tt('masqué', 'مخفي') : ''), 'aimedit') + setRow('👋', tt('Message d’accueil', 'رسالة الترحيب'), esc(hiText()) + (D.hiOff ? ' · ' + tt('masqué', 'مخفية') : ''), 'hiedit') + setRow('💬', tt('Pensée du jour', 'حكمة اليوم'), D.qtOff ? tt('Masquée', 'مخفية') : tt('Affichée sur l’accueil', 'ظاهرة في الرئيسية'), 'qttog') + '</section>';
+  h += '<section class="card pg">' + setRow('🏆', tt('Mon objectif', 'هدفي'), ([esc(aimRank()), esc(aimText())].filter(Boolean).join(' · ') || tt('Pas encore indiqué', 'لم يُحدَّد بعد')) + (D.aimOff ? ' · ' + tt('masqué', 'مخفي') : ''), 'aimedit') + setRow('👋', tt('Message d’accueil', 'رسالة الترحيب'), esc(hiText()) + (D.hiOff ? ' · ' + tt('masqué', 'مخفية') : ''), 'hiedit') + '</section>';
   h += '<section class="card pg"><details id="setPomo"' + (U.pmSet ? ' open' : '') + '><summary class="strow" style="list-style:none;cursor:pointer"><span class="si">🍅</span><span class="stx"><b>Pomodoro</b><small>' + tt('Durées, son, vibration, arrière-plan…', 'المدد، الصوت، الاهتزاز، الخلفية…') + '</small></span><span style="color:#C23B73;font-weight:700">' + (U.pmSet ? '⌄' : '›') + '</span></summary>' + setStep('focus', '🍅', tt('Durée de focus', 'مدة التركيز')) + setStep('brk', '☕', tt('Pause courte', 'الاستراحة القصيرة')) + setStep('lbrk', '🌙', tt('Pause longue (toutes les 4 sessions)', 'الاستراحة الطويلة (كل 4 جلسات)')) +
     setTog('snd', '🔔', tt('Son de fin', 'صوت النهاية'), tt('Bip à la fin de chaque phase', 'نغمة عند نهاية كل مرحلة')) + setTog('vib', '📳', tt('Vibration', 'الاهتزاز'), tt('Selon le téléphone', 'حسب الهاتف')) + setTog('wake', '🔆', tt('Écran allumé', 'إبقاء الشاشة مضاءة'), tt('Pendant une session', 'أثناء الجلسة')) + setTog('bg', '📲', tt('Continuer en arrière-plan', 'العمل في الخلفية'), tt('Garde la minuterie active quand l’écran est verrouillé', 'يُبقي المؤقّت يعمل عند قفل الشاشة')) + setTog('ntf', '🔔', tt('Notification de fin', 'إشعار النهاية'), tt('Quand l’application est en arrière-plan', 'عندما يكون التطبيق في الخلفية')) +
     '<div class="sub" style="margin-top:6px">' + tt('Ces réglages sont gardés sur cet appareil.', 'تُحفظ هذه الإعدادات على هذا الجهاز.') + '</div></details></section>';
@@ -998,7 +1015,7 @@ function minListHtml(d) {
   return '<div style="margin:2px 0 10px"><div class="sub" style="margin-bottom:4px">' + tt('Déjà saisi ce jour-là', 'المُدخَل مسبقًا في هذا اليوم') + '</div>' + rows.map(function (x) { return '<div class="ar" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd)"><div style="flex:1;min-width:0" dir="auto">' + esc(fmtTotal(x.m) + ' · ' + actLabel(x, cur())) + '</div><button class="x" data-act="delmin" data-id="' + esc(x.id) + '" aria-label="x" style="width:28px;height:28px;border-radius:50%;background:#F1F3FA">×</button></div>'; }).join('') + '</div>';
 }
 function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; t.onclick = function () { t.remove(); }; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
-var STK = [], CURSH = null, SHR = null, NAVPUSH = { cpgo: 1, study: 1, qcm: 1, les: 1, cpdel: 1, qgedit: 1, cprand: 1, cpqlist: 1, dayopen: 1, cpback: 0 };
+var STK = [], CURSH = null, SHR = null, NAVPUSH = { replan: 1, cpgo: 1, study: 1, qcm: 1, les: 1, cpdel: 1, qgedit: 1, cprand: 1, cpqlist: 1, dayopen: 1, cpback: 0 };
 function sheet(html) { CURSH = { html: html, redo: SHR }; SHR = null; $('layer').innerHTML = '<div class="ov" data-act="close"><div class="sh" role="dialog"><div class="shbar"><button class="shback" data-act="sback">' + (ar() ? 'رجوع' : 'Retour') + '</button></div>' + html + '</div></div>'; }
 function sheetOpen() { return !!$('layer').querySelector('.sh'); }
 function pushSheet() { var sh = $('layer').querySelector('.sh'); if (sh && CURSH) STK.push({ html: CURSH.html, redo: CURSH.redo, y: sh.scrollTop }); }
@@ -1768,9 +1785,11 @@ document.addEventListener('click', function (e) {
   else if (a === 'qcmundo') { qcmReset(id); closeSheet(); }
   else if (a === 'revise') toggleRev(id);
   else if (a === 'task') toggleTask(id);
-  else if (a === 'tab') { U.tab = el.getAttribute('data-tab'); render(); window.scrollTo(0, 0); }
+  else if (a === 'tab') { if (sheetOpen()) closeSheet(); U.tab = el.getAttribute('data-tab'); render(); window.scrollTo(0, 0); }
   else if (a === 'qlate' || (a === 'late' && p && !lateLessons(p).length)) { U.tab = 'rev'; render(); setTimeout(function () { var sqq = $('revQcm'); if (sqq) sqq.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
-  else if (a === 'late' || a === 'replan') { if (!p) return; if (!p.plan || !planParams(p).exam) planSheet(p); else planPreview(p, planParams(p)); }
+  else if (a === 'late') lateSheet();
+  else if (a === 'tasks') tasksSheet();
+  else if (a === 'replan') { if (!p) return; if (!p.plan || !planParams(p).exam) planSheet(p); else planPreview(p, planParams(p)); }
   else if (a === 'heavy') { if (!p) return toast(tt('Importez d’abord un programme.', 'استوردي برنامجًا أولًا.')); heavySheet(); }
   else if (a === 'doheavy') doHeavy();
   else if (a === 'planparams') planSheet(p);
