@@ -684,7 +684,7 @@ function renderHome() {
   var rvN = reviewedToday(p).length, rvT = rvN + reviewsDue(p).length;
   $('nRevD').textContent = rvN; $('sbRev').textContent = rvT ? (ar() ? ('من أصل ' + rvT + ' مقررة') : ('sur ' + rvT + (rvT > 1 ? ' prévues' : ' prévue'))) : (ar() ? 'لا شيء مقرر' : 'aucune prévue');
   paceInfo(p); backupBanner(p); goalCard(p);
-  $('ringSub').textContent = ar() ? (st.std + ' / ' + st.total + ' درسًا') : (st.std + ' / ' + st.total + ' leçons');
+  $('ringSub').innerHTML = '<b>' + st.std + '</b> / ' + st.total + '<small>' + tt('leçons terminées', 'درسًا منجزًا') + '</small>';
   $('pct').textContent = (pct > 0 && pct < 10 ? Math.round(pct * 10) / 10 : Math.round(pct)).toLocaleString(loc()) + (ar() ? '%' : '\u00a0%'); setGauge(pct, gaugeFrac(p, td, exam));
   /* grand bandeau orange : seulement pour les leçons en retard (elles demandent une replanification) ;
      QCM en retard : petite ligne lavande dans la carte des tâches */
