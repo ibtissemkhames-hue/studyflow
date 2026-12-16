@@ -9,10 +9,10 @@ var U = { tab: 'home', pm: 'w', pw: '', pmo: '', sel: '' };
 var T = {
   fr: { tag: 'Planifier · Réviser · Réussir', sample: '', menuNote: 'Menu', new: 'Nouveau', days: 'jours', before: 'avant l’examen', global: 'Progression globale', lessons: 'Leçons étudiées', qcmLbl: 'QCM résolus', todayCap: 'Aujourd\u2019hui', revLbl: 'Révisions faites', addTimeBtn: 'Temps d’étude', studyToday: 'Temps d\u2019étude', addMin: '+ Ajouter',
     lateSub: 'Voir le plan de rattrapage', today: 'Vos tâches d’aujourd’hui', newCourses: 'Nouveaux cours', reviews: 'Révisions du jour', qcmLate: 'QCM à faire (leçons étudiées)', heavy: 'Jour chargé', fullPlan: 'Voir le plan complet',
-    nHome: 'Accueil', nPlan: 'Plan', nRev: 'Révisions', nAct: 'Progrès', nPlus: 'Réglages', qaTitle: 'Accès rapide', seeAll: 'Voir tout', qaPomo: 'Pomodoro', qaPomoS: 'Concentrez-vous', qaCours: 'Mes cours', qaCoursS: 'Étudiez vos leçons', qaQcm: 'QCM', qaQcmS: 'Testez vos acquis', qaStats: 'Révision finale', qaStatsS: 'Dernières semaines', again: 'Une autre pensée', addTime: 'Ajouter du temps d’étude' },
+    nHome: 'Accueil', nPlan: 'Plan', nRev: 'Révisions', nAct: 'Progrès', nPlus: 'Réglages', qaTitle: 'Accès rapide', aimLbl: 'Mon objectif', seeAll: 'Voir tout', qaPomo: 'Pomodoro', qaPomoS: 'Concentrez-vous', qaCours: 'Mes cours', qaCoursS: 'Étudiez vos leçons', qaQcm: 'QCM', qaQcmS: 'Testez vos acquis', qaStats: 'Révision finale', qaStatsS: 'Dernières semaines', again: 'Une autre pensée', addTime: 'Ajouter du temps d’étude' },
   ar: { tag: 'خطّط · راجع · انجح', sample: '', menuNote: 'القائمة', new: 'جديد', days: 'يومًا', before: 'قبل الامتحان', global: 'التقدم العام', lessons: 'الدروس المدروسة', qcmLbl: 'QCM محلولة', todayCap: 'اليوم', revLbl: 'المراجعات المنجزة', addTimeBtn: 'وقت الدراسة', studyToday: 'وقت الدراسة', addMin: '+ إضافة',
     lateSub: 'عرض خطة التعويض', today: 'مهام اليوم', newCourses: 'دروس جديدة', reviews: 'مراجعات اليوم', qcmLate: 'QCM متأخرة (دروس مدروسة)', heavy: 'يوم مزدحم', fullPlan: 'عرض الخطة كاملة',
-    nHome: 'الرئيسية', nPlan: 'الخطة', nRev: 'المراجعات', nAct: 'التقدّم', nPlus: 'الإعدادات', qaTitle: 'وصول سريع', seeAll: 'عرض الكل', qaPomo: 'بومودورو', qaPomoS: 'ركّزي', qaCours: 'دروسي', qaCoursS: 'ادرسي دروسك', qaQcm: 'QCM', qaQcmS: 'اختبري نفسك', qaStats: 'المراجعة النهائية', qaStatsS: 'الأسابيع الأخيرة', again: 'عبارة أخرى', addTime: 'إضافة وقت دراسة' }
+    nHome: 'الرئيسية', nPlan: 'الخطة', nRev: 'المراجعات', nAct: 'التقدّم', nPlus: 'الإعدادات', qaTitle: 'وصول سريع', aimLbl: 'هدفي', seeAll: 'عرض الكل', qaPomo: 'بومودورو', qaPomoS: 'ركّزي', qaCours: 'دروسي', qaCoursS: 'ادرسي دروسك', qaQcm: 'QCM', qaQcmS: 'اختبري نفسك', qaStats: 'المراجعة النهائية', qaStatsS: 'الأسابيع الأخيرة', again: 'عبارة أخرى', addTime: 'إضافة وقت دراسة' }
 };
 var QUOTES = [
   { fr: 'Chaque petit effort vous rapproche de votre objectif.', ar: 'كل جهد صغير يقرّبك من هدفك.' },
@@ -63,17 +63,18 @@ function save() {
   catch (e) { if (!saveWarned) { saveWarned = true; toast(tt('Stockage indisponible : exportez régulièrement une sauvegarde.', 'التخزين غير متاح: صدّري نسخة احتياطية باستمرار.')); } return false; }
 }
 function load() {
-  try { var r = localStorage.getItem(KEY); if (r) { var o = JSON.parse(r); if (o && typeof o === 'object') { ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze', 'hi', 'hiOff'].forEach(function (k) { if (o[k] != null) D[k] = o[k]; }); } } } catch (e) { }
+  try { var r = localStorage.getItem(KEY); if (r) { var o = JSON.parse(r); if (o && typeof o === 'object') { ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze', 'hi', 'hiOff', 'aim', 'aimR', 'aimOff'].forEach(function (k) { if (o[k] != null) D[k] = o[k]; }); } } } catch (e) { }
   if (D.lang !== 'ar') D.lang = 'fr';
   if (!Array.isArray(D.off)) D.off = [];
   if (!D.since) { D.since = today(); }
   if (typeof D.hi !== 'string') D.hi = ''; D.hiOff = D.hiOff ? 1 : 0;
+  if (typeof D.aim !== 'string') D.aim = ''; if (typeof D.aimR !== 'string') D.aimR = ''; D.aimOff = D.aimOff ? 1 : 0;
 }
 
 
 /* ================= sauvegarde automatique en ligne (db) ================= */
 var CL = { lf: {}, meta: null, db: null, uid: '', st: 'off', timer: 0, busy: false, dirty: false, last: '', ok: false };
-var CHUNK = 90000, FIELDS = ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze', 'hi', 'hiOff'];
+var CHUNK = 90000, FIELDS = ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze', 'hi', 'hiOff', 'aim', 'aimR', 'aimOff'];
 function localTs() { try { return Number(localStorage.getItem(KEY + '_ts')) || 0; } catch (e) { return 0; } }
 function cloudNote() {
   var m = { off: tt('Sauvegarde en ligne : non disponible (sauvegarde locale seulement)', 'الحفظ السحابي غير متاح (الحفظ على هذا الجهاز فقط)'), on: tt('Sauvegarde en ligne : activée ☁', 'الحفظ التلقائي مفعّل ☁'), sync: tt('Synchronisation…', 'جارٍ المزامنة…'), err: tt('Sauvegarde en ligne : erreur, nouvel essai plus tard', 'خطأ في الحفظ السحابي، سأعيد المحاولة') };
@@ -302,6 +303,7 @@ function importData(raw) {
   try { localStorage.setItem('sf2_prev', localStorage.getItem(KEY) || ''); } catch (e) { }
   D.off = (Array.isArray(d.off) ? d.off : []).filter(function (r) { return r && isDate(r.a) && isDate(r.b) && r.a <= r.b; }).map(function (r) { return { a: r.a, b: r.b }; });
   if (typeof d.hi === 'string') D.hi = d.hi.slice(0, HIMAX); if (d.hiOff != null) D.hiOff = d.hiOff ? 1 : 0;
+  if (typeof d.aim === 'string') D.aim = d.aim.slice(0, AIMMAX); if (typeof d.aimR === 'string') D.aimR = d.aimR.slice(0, AIMRMAX); if (d.aimOff != null) D.aimOff = d.aimOff ? 1 : 0;
   D.programs = progs; D.cur = first; D.tasks = tasks; D.acts = acts; D.goals = goals; save();
   return { programs: Object.keys(progs).length, lessons: nl, tasks: tasks.length, acts: acts.length };
 }
@@ -311,7 +313,7 @@ function exportData() {
   D.tasks.forEach(function (x) { var w = x.w && isDate(x.w) ? x.w : mondayOf(x.d || today()); mo(w.slice(0, 7)).tasks.push({ id: x.id, w: w, d: x.d, t: x.t, x: !!x.x, subj: x.subj || '', les: x.les || '', g: x.g || '', st: x.st ? 1 : 0 }); });
   D.acts.forEach(function (a) { var o = { id: a.id, pid: a.pid || '', ty: a.ty, d: a.d, mo: 'm', m: a.m || 0, subj: a.subj || '', les: a.les || '', lb: a.lb || '', n: a.n || '', st: '', lt: '' }; if (a.q != null) o.q = a.q; if (a.c != null) o.c = a.c; mo(a.d.slice(0, 7)).acts.push(o); });
   (D.goals || []).forEach(function (g) { var k = String(g.w || today()).slice(0, 7); mo(k).goals.push(g); });
-  return JSON.stringify({ app: 'studyflow', v: 2, exported: new Date().toISOString(), programs: Object.keys(D.programs).map(function (k) { return D.programs[k]; }), off: D.off || [], hi: D.hi || '', hiOff: D.hiOff ? 1 : 0, log: log }, null, 1);
+  return JSON.stringify({ app: 'studyflow', v: 2, exported: new Date().toISOString(), programs: Object.keys(D.programs).map(function (k) { return D.programs[k]; }), off: D.off || [], hi: D.hi || '', hiOff: D.hiOff ? 1 : 0, aim: D.aim || '', aimR: D.aimR || '', aimOff: D.aimOff ? 1 : 0, log: log }, null, 1);
 }
 
 /* ================= exemple (démonstration) ================= */
@@ -622,23 +624,37 @@ window.addEventListener('resize', function () { fitHome(); });
 var HIMAX = 120;
 function hiDefault() {
   var h = new Date().getHours(), soir = h >= 18 || h < 5;
-  return tt((soir ? 'Bonsoir' : 'Bonjour') + ', notre future résidente en ophtalmologie 👩‍⚕️✨', (soir ? 'مساء الخير' : 'صباح الخير') + ' يا طبيبتنا المقيمة المستقبلية في طب العيون 👩‍⚕️✨');
+  return tt((soir ? 'Bonsoir' : 'Bonjour') + ' 👋 Bon courage pour vos études ✨', (soir ? 'مساء الخير' : 'صباح الخير') + ' 👋 بالتوفيق في دراستك ✨');
 }
 function hiText() { return (D.hi || '').trim() || hiDefault(); }
 function hiSheet() {
-  var sug = [tt('Bienvenue, future résidente en ophtalmologie 👁️', 'مرحبًا يا مقيمة طب العيون المستقبلية 👁️'), tt('Bonjour Dr ! Une leçon à la fois 🌸', 'صباح الخير يا دكتورة! درس بعد درس 🌸'), tt('Courage, l’ophtalmologie t’attend ✨', 'بالتوفيق، طب العيون في انتظارك ✨')];
+  var sug = [tt('Bienvenue ! Une leçon à la fois 🌸', 'مرحبًا! درس بعد درس 🌸'), tt('Bonjour Dr ! On continue ✨', 'صباح الخير يا دكتورة! نواصل ✨'), tt('Courage, ton objectif t’attend 🏆', 'بالتوفيق، هدفك في انتظارك 🏆')];
   SHR = hiSheet;
   sheet('<h3>👋 ' + tt('Message d’accueil', 'رسالة الترحيب') + '</h3><p class="sub" style="margin-bottom:6px">' + tt('S’affiche en haut de l’accueil. Laissez vide pour le message par défaut (Bonjour / Bonsoir selon l’heure).', 'تظهر في أعلى الصفحة الرئيسية. اتركيها فارغة لتظهر الرسالة الافتراضية (صباح/مساء الخير حسب الوقت).') + '</p>' +
     '<textarea id="hiIn" dir="auto" maxlength="' + HIMAX + '" rows="2" placeholder="' + esc(hiDefault()) + '" style="width:100%;border-radius:14px;border:1.5px solid var(--bd);font:inherit;font-size:16px;padding:10px 12px;margin:6px 0;resize:none">' + esc(D.hi || '') + '</textarea>' +
     '<div class="sub" style="margin:2px 0 4px">' + tt('Idées :', 'اقتراحات:') + '</div><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">' + sug.map(function (x) { return '<button class="btn sm" style="text-align:start;height:auto;min-height:38px;padding:7px 14px;line-height:1.3;white-space:normal" dir="auto" data-act="hichip" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '<button class="btn sm" data-act="hichip" data-v="">↺ ' + tt('Message par défaut', 'الرسالة الافتراضية') + '</button></div>' +
-    '<label class="strow" style="cursor:pointer"><span class="si">👁️</span><span class="stx"><b>' + tt('Afficher le message', 'إظهار الرسالة') + '</b></span><input type="checkbox" id="hiOn"' + (D.hiOff ? '' : ' checked') + ' style="width:22px;height:22px;accent-color:var(--btn)"></label>' +
+    '<label class="strow" style="cursor:pointer;display:flex;align-items:center;gap:12px"><span class="si">👁️</span><span class="stx"><b>' + tt('Afficher le message', 'إظهار الرسالة') + '</b></span><input type="checkbox" id="hiOn"' + (D.hiOff ? '' : ' checked') + ' style="width:22px;height:22px;accent-color:var(--btn)"></label>' +
     '<div class="row"><button class="ghost" data-act="close">' + tt('Annuler', 'إلغاء') + '</button><button class="big" data-act="hisave">' + tt('Enregistrer', 'حفظ') + '</button></div>');
+}
+/* objectif personnel (carte « Mon objectif » en haut de l'accueil) : vide = texte par défaut */
+var AIMMAX = 120, AIMRMAX = 20;
+function aimText() { return (D.aim || '').trim(); }
+function aimRank() { return D.aimR === '-' ? '' : (D.aimR || '').trim(); }
+function aimSheet() {
+  SHR = aimSheet;
+  var inp = 'width:100%;border-radius:14px;border:1.5px solid var(--bd);font:inherit;font-size:16px;padding:10px 12px;margin:6px 0';
+  sheet('<h3>🏆 ' + tt('Mon objectif', 'هدفي') + '</h3><p class="sub" style="margin-bottom:6px">' + tt('S’affiche en haut de l’accueil pour garder le cap. Écrivez-le avec vos propres mots.', 'يظهر في أعلى الصفحة الرئيسية ليذكّرك بهدفك. اكتبيه بكلماتك.') + '</p>' +
+    '<label class="sub">' + tt('Mon objectif', 'هدفي') + '</label><textarea id="aimIn" dir="auto" maxlength="' + AIMMAX + '" rows="2" placeholder="' + esc(tt('Ex. : réussir mon concours', 'مثال: النجاح في مسابقتي')) + '" style="' + inp + ';resize:none">' + esc(D.aim || '') + '</textarea>' +
+    '<label class="sub">' + tt('Classement visé (facultatif, ex. TOP 20)', 'المرتبة المطلوبة (اختياري، مثلًا TOP 20)') + '</label><input id="aimRIn" dir="auto" maxlength="' + AIMRMAX + '" placeholder="TOP 20" value="' + esc(aimRank()) + '" style="' + inp + ';height:48px">' +
+    '<label class="strow" style="cursor:pointer;display:flex;align-items:center;gap:12px"><span class="si">👁️</span><span class="stx"><b>' + tt('Afficher la carte sur l’accueil', 'إظهار البطاقة في الرئيسية') + '</b></span><input type="checkbox" id="aimOn"' + (D.aimOff ? '' : ' checked') + ' style="width:22px;height:22px;accent-color:var(--btn)"></label>' +
+    '<div class="row"><button class="ghost" data-act="close">' + tt('Annuler', 'إلغاء') + '</button><button class="big" data-act="aimsave">' + tt('Enregistrer', 'حفظ') + '</button></div>');
 }
 function renderHome() {
   var p = cur(), td = today(), now = new Date();
   $('todayDate').textContent = fmt(td, { weekday: 'long', day: 'numeric', month: 'long' }) + ' 📋'; $('todayDate').setAttribute('data-act', 'dayopen'); $('todayDate').setAttribute('data-d', td); $('todayDate').style.cursor = 'pointer';
   $('quoteTxt').textContent = QUOTES[D.q % QUOTES.length][D.lang];
   var hl = $('hello'); if (hl) { hl.hidden = !!D.hiOff; $('helloTxt').textContent = hiText(); }
+  var am = $('aim'); if (am) { am.hidden = !!D.aimOff; var at0 = aimText(); $('aimTxt').textContent = at0 || tt('Touchez ici pour écrire votre objectif ✍️', 'اضغطي هنا لكتابة هدفك ✍️'); am.classList.toggle('empty', !at0); var ar0 = aimRank(); $('aimRk').textContent = ar0; $('aimRk').hidden = !ar0; }
   var tm = minutesOn(td, td);
   $('nMin').textContent = ar() ? fmtTotal(tm) : fmtMin(tm); $('minU').textContent = '';
   var sk = studyStreak(), mt = minutesOn(td, td);
@@ -935,7 +951,7 @@ function renderSet() {
     setRow('📋', tt('Objectif hebdomadaire de QCM', 'هدف QCM الأسبوعي'), '', 'qgedit') +
     setRow('➕', tt('Ajouter une leçon', 'إضافة درس'), '', 'addles') +
     setRow('🆕', tt('Nouveau programme', 'برنامج جديد'), '', 'newprog') + '</section>';
-  h += '<section class="card pg">' + setRow('👋', tt('Message d’accueil', 'رسالة الترحيب'), esc(hiText()) + (D.hiOff ? ' · ' + tt('masqué', 'مخفية') : ''), 'hiedit') + '</section>';
+  h += '<section class="card pg">' + setRow('🏆', tt('Mon objectif', 'هدفي'), (esc(aimText()) || tt('Pas encore écrit', 'لم يُكتب بعد')) + (aimRank() ? ' · ' + esc(aimRank()) : '') + (D.aimOff ? ' · ' + tt('masqué', 'مخفي') : ''), 'aimedit') + setRow('👋', tt('Message d’accueil', 'رسالة الترحيب'), esc(hiText()) + (D.hiOff ? ' · ' + tt('masqué', 'مخفية') : ''), 'hiedit') + '</section>';
   h += '<section class="card pg"><details id="setPomo"' + (U.pmSet ? ' open' : '') + '><summary class="strow" style="list-style:none;cursor:pointer"><span class="si">🍅</span><span class="stx"><b>Pomodoro</b><small>' + tt('Durées, son, vibration, arrière-plan…', 'المدد، الصوت، الاهتزاز، الخلفية…') + '</small></span><span style="color:#C23B73;font-weight:700">' + (U.pmSet ? '⌄' : '›') + '</span></summary>' + setStep('focus', '🍅', tt('Durée de focus', 'مدة التركيز')) + setStep('brk', '☕', tt('Pause courte', 'الاستراحة القصيرة')) + setStep('lbrk', '🌙', tt('Pause longue (toutes les 4 sessions)', 'الاستراحة الطويلة (كل 4 جلسات)')) +
     setTog('snd', '🔔', tt('Son de fin', 'صوت النهاية'), tt('Bip à la fin de chaque phase', 'نغمة عند نهاية كل مرحلة')) + setTog('vib', '📳', tt('Vibration', 'الاهتزاز'), tt('Selon le téléphone', 'حسب الهاتف')) + setTog('wake', '🔆', tt('Écran allumé', 'إبقاء الشاشة مضاءة'), tt('Pendant une session', 'أثناء الجلسة')) + setTog('bg', '📲', tt('Continuer en arrière-plan', 'العمل في الخلفية'), tt('Garde la minuterie active quand l’écran est verrouillé', 'يُبقي المؤقّت يعمل عند قفل الشاشة')) + setTog('ntf', '🔔', tt('Notification de fin', 'إشعار النهاية'), tt('Quand l’application est en arrière-plan', 'عندما يكون التطبيق في الخلفية')) +
     '<div class="sub" style="margin-top:6px">' + tt('Ces réglages sont gardés sur cet appareil.', 'تُحفظ هذه الإعدادات على هذا الجهاز.') + '</div></details></section>';
@@ -1785,6 +1801,8 @@ document.addEventListener('click', function (e) {
   else if (a === 'spreadok') { if (SP && p) { SP.forEach(function (x) { x.l.rvAt = x.day; }); var nsp = SP.length; SP = null; save(); closeSheet(); render(); toast(tt(nsp + ' révisions réparties', 'وُزّعت ' + nsp + ' مراجعة')); } }
   else if (a === 'wgedit') goalSheet();
   else if (a === 'hiedit') hiSheet();
+  else if (a === 'aimedit') aimSheet();
+  else if (a === 'aimsave') { var cl1 = function (v, n) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, n); }; D.aim = cl1(($('aimIn') || {}).value, AIMMAX); D.aimR = cl1(($('aimRIn') || {}).value, AIMRMAX); D.aimOff = ($('aimOn') && !$('aimOn').checked) ? 1 : 0; save(); closeSheet(); render(); toast(tt('Objectif enregistré 🏆', 'تم حفظ هدفك 🏆')); }
   else if (a === 'pkall') { U.pkAll = !U.pkAll; render(); }
   else if (a === 'hichip') { var hin = $('hiIn'); if (hin) { hin.value = el.getAttribute('data-v') || ''; hin.focus(); } }
   else if (a === 'hisave') { var hv = (($('hiIn') || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, HIMAX); D.hi = hv; D.hiOff = ($('hiOn') && !$('hiOn').checked) ? 1 : 0; save(); closeSheet(); render(); toast(tt('Message d’accueil enregistré', 'تم حفظ رسالة الترحيب')); }
