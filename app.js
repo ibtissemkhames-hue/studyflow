@@ -63,18 +63,18 @@ function save() {
   catch (e) { if (!saveWarned) { saveWarned = true; toast(tt('Stockage indisponible : exportez régulièrement une sauvegarde.', 'التخزين غير متاح: صدّري نسخة احتياطية باستمرار.')); } return false; }
 }
 function load() {
-  try { var r = localStorage.getItem(KEY); if (r) { var o = JSON.parse(r); if (o && typeof o === 'object') { ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze', 'hi', 'hiOff', 'aim', 'aimR', 'aimOff'].forEach(function (k) { if (o[k] != null) D[k] = o[k]; }); } } } catch (e) { }
+  try { var r = localStorage.getItem(KEY); if (r) { var o = JSON.parse(r); if (o && typeof o === 'object') { ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze', 'hi', 'hiOff', 'aim', 'aimR', 'aimOff', 'qtOff'].forEach(function (k) { if (o[k] != null) D[k] = o[k]; }); } } } catch (e) { }
   if (D.lang !== 'ar') D.lang = 'fr';
   if (!Array.isArray(D.off)) D.off = [];
   if (!D.since) { D.since = today(); }
   if (typeof D.hi !== 'string') D.hi = ''; D.hiOff = D.hiOff ? 1 : 0;
-  if (typeof D.aim !== 'string') D.aim = ''; if (typeof D.aimR !== 'string') D.aimR = ''; D.aimOff = D.aimOff ? 1 : 0;
+  if (typeof D.aim !== 'string') D.aim = ''; if (typeof D.aimR !== 'string') D.aimR = ''; D.aimOff = D.aimOff ? 1 : 0; D.qtOff = D.qtOff ? 1 : 0;
 }
 
 
 /* ================= sauvegarde automatique en ligne (db) ================= */
 var CL = { lf: {}, meta: null, db: null, uid: '', st: 'off', timer: 0, busy: false, dirty: false, last: '', ok: false };
-var CHUNK = 90000, FIELDS = ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze', 'hi', 'hiOff', 'aim', 'aimR', 'aimOff'];
+var CHUNK = 90000, FIELDS = ['lang', 'q', 'cur', 'programs', 'tasks', 'acts', 'goals', 'off', 'bk', 'since', 'snooze', 'hi', 'hiOff', 'aim', 'aimR', 'aimOff', 'qtOff'];
 function localTs() { try { return Number(localStorage.getItem(KEY + '_ts')) || 0; } catch (e) { return 0; } }
 function cloudNote() {
   var m = { off: tt('Sauvegarde en ligne : non disponible (sauvegarde locale seulement)', 'الحفظ السحابي غير متاح (الحفظ على هذا الجهاز فقط)'), on: tt('Sauvegarde en ligne : activée ☁', 'الحفظ التلقائي مفعّل ☁'), sync: tt('Synchronisation…', 'جارٍ المزامنة…'), err: tt('Sauvegarde en ligne : erreur, nouvel essai plus tard', 'خطأ في الحفظ السحابي، سأعيد المحاولة') };
@@ -303,7 +303,7 @@ function importData(raw) {
   try { localStorage.setItem('sf2_prev', localStorage.getItem(KEY) || ''); } catch (e) { }
   D.off = (Array.isArray(d.off) ? d.off : []).filter(function (r) { return r && isDate(r.a) && isDate(r.b) && r.a <= r.b; }).map(function (r) { return { a: r.a, b: r.b }; });
   if (typeof d.hi === 'string') D.hi = d.hi.slice(0, HIMAX); if (d.hiOff != null) D.hiOff = d.hiOff ? 1 : 0;
-  if (typeof d.aim === 'string') D.aim = d.aim.slice(0, AIMMAX); if (typeof d.aimR === 'string') D.aimR = d.aimR.slice(0, AIMRMAX); if (d.aimOff != null) D.aimOff = d.aimOff ? 1 : 0;
+  if (typeof d.aim === 'string') D.aim = d.aim.slice(0, AIMMAX); if (typeof d.aimR === 'string') D.aimR = d.aimR.slice(0, AIMRMAX); if (d.aimOff != null) D.aimOff = d.aimOff ? 1 : 0; if (d.qtOff != null) D.qtOff = d.qtOff ? 1 : 0;
   D.programs = progs; D.cur = first; D.tasks = tasks; D.acts = acts; D.goals = goals; save();
   return { programs: Object.keys(progs).length, lessons: nl, tasks: tasks.length, acts: acts.length };
 }
@@ -313,7 +313,7 @@ function exportData() {
   D.tasks.forEach(function (x) { var w = x.w && isDate(x.w) ? x.w : mondayOf(x.d || today()); mo(w.slice(0, 7)).tasks.push({ id: x.id, w: w, d: x.d, t: x.t, x: !!x.x, subj: x.subj || '', les: x.les || '', g: x.g || '', st: x.st ? 1 : 0 }); });
   D.acts.forEach(function (a) { var o = { id: a.id, pid: a.pid || '', ty: a.ty, d: a.d, mo: 'm', m: a.m || 0, subj: a.subj || '', les: a.les || '', lb: a.lb || '', n: a.n || '', st: '', lt: '' }; if (a.q != null) o.q = a.q; if (a.c != null) o.c = a.c; mo(a.d.slice(0, 7)).acts.push(o); });
   (D.goals || []).forEach(function (g) { var k = String(g.w || today()).slice(0, 7); mo(k).goals.push(g); });
-  return JSON.stringify({ app: 'studyflow', v: 2, exported: new Date().toISOString(), programs: Object.keys(D.programs).map(function (k) { return D.programs[k]; }), off: D.off || [], hi: D.hi || '', hiOff: D.hiOff ? 1 : 0, aim: D.aim || '', aimR: D.aimR || '', aimOff: D.aimOff ? 1 : 0, log: log }, null, 1);
+  return JSON.stringify({ app: 'studyflow', v: 2, exported: new Date().toISOString(), programs: Object.keys(D.programs).map(function (k) { return D.programs[k]; }), off: D.off || [], hi: D.hi || '', hiOff: D.hiOff ? 1 : 0, aim: D.aim || '', aimR: D.aimR || '', aimOff: D.aimOff ? 1 : 0, qtOff: D.qtOff ? 1 : 0, log: log }, null, 1);
 }
 
 /* ================= exemple (démonstration) ================= */
@@ -652,9 +652,10 @@ function aimSheet() {
 function renderHome() {
   var p = cur(), td = today(), now = new Date();
   $('todayDate').textContent = fmt(td, { weekday: 'long', day: 'numeric', month: 'long' }) + ' 📋'; $('todayDate').setAttribute('data-act', 'dayopen'); $('todayDate').setAttribute('data-d', td); $('todayDate').style.cursor = 'pointer';
-  $('quoteTxt').textContent = QUOTES[D.q % QUOTES.length][D.lang];
+  $('quoteTxt').textContent = QUOTES[D.q % QUOTES.length][D.lang]; var qs0 = document.querySelector('#tab-home .quote'); if (qs0) qs0.hidden = !!D.qtOff;
   var hl = $('hello'); if (hl) { hl.hidden = !!D.hiOff; $('helloTxt').textContent = hiText(); }
   var am = $('aim'); if (am) { am.hidden = !!D.aimOff; var at0 = aimText(); $('aimTxt').textContent = at0 || tt('Touchez ici pour écrire votre objectif ✍️', 'اضغطي هنا لكتابة هدفك ✍️'); am.classList.toggle('empty', !at0); var ar0 = aimRank(); $('aimRk').textContent = ar0; $('aimRk').hidden = !ar0; }
+  var aw = $('aimw'); if (aw && am && hl) { aw.hidden = am.hidden && hl.hidden; aw.classList.toggle('empty', !am.hidden && !aimText()); }
   var tm = minutesOn(td, td);
   $('nMin').textContent = ar() ? fmtTotal(tm) : fmtMin(tm); $('minU').textContent = '';
   var sk = studyStreak(), mt = minutesOn(td, td);
@@ -951,7 +952,7 @@ function renderSet() {
     setRow('📋', tt('Objectif hebdomadaire de QCM', 'هدف QCM الأسبوعي'), '', 'qgedit') +
     setRow('➕', tt('Ajouter une leçon', 'إضافة درس'), '', 'addles') +
     setRow('🆕', tt('Nouveau programme', 'برنامج جديد'), '', 'newprog') + '</section>';
-  h += '<section class="card pg">' + setRow('🏆', tt('Mon objectif', 'هدفي'), (esc(aimText()) || tt('Pas encore écrit', 'لم يُكتب بعد')) + (aimRank() ? ' · ' + esc(aimRank()) : '') + (D.aimOff ? ' · ' + tt('masqué', 'مخفي') : ''), 'aimedit') + setRow('👋', tt('Message d’accueil', 'رسالة الترحيب'), esc(hiText()) + (D.hiOff ? ' · ' + tt('masqué', 'مخفية') : ''), 'hiedit') + '</section>';
+  h += '<section class="card pg">' + setRow('🏆', tt('Mon objectif', 'هدفي'), (esc(aimText()) || tt('Pas encore écrit', 'لم يُكتب بعد')) + (aimRank() ? ' · ' + esc(aimRank()) : '') + (D.aimOff ? ' · ' + tt('masqué', 'مخفي') : ''), 'aimedit') + setRow('👋', tt('Message d’accueil', 'رسالة الترحيب'), esc(hiText()) + (D.hiOff ? ' · ' + tt('masqué', 'مخفية') : ''), 'hiedit') + setRow('💬', tt('Pensée du jour', 'حكمة اليوم'), D.qtOff ? tt('Masquée', 'مخفية') : tt('Affichée sur l’accueil', 'ظاهرة في الرئيسية'), 'qttog') + '</section>';
   h += '<section class="card pg"><details id="setPomo"' + (U.pmSet ? ' open' : '') + '><summary class="strow" style="list-style:none;cursor:pointer"><span class="si">🍅</span><span class="stx"><b>Pomodoro</b><small>' + tt('Durées, son, vibration, arrière-plan…', 'المدد، الصوت، الاهتزاز، الخلفية…') + '</small></span><span style="color:#C23B73;font-weight:700">' + (U.pmSet ? '⌄' : '›') + '</span></summary>' + setStep('focus', '🍅', tt('Durée de focus', 'مدة التركيز')) + setStep('brk', '☕', tt('Pause courte', 'الاستراحة القصيرة')) + setStep('lbrk', '🌙', tt('Pause longue (toutes les 4 sessions)', 'الاستراحة الطويلة (كل 4 جلسات)')) +
     setTog('snd', '🔔', tt('Son de fin', 'صوت النهاية'), tt('Bip à la fin de chaque phase', 'نغمة عند نهاية كل مرحلة')) + setTog('vib', '📳', tt('Vibration', 'الاهتزاز'), tt('Selon le téléphone', 'حسب الهاتف')) + setTog('wake', '🔆', tt('Écran allumé', 'إبقاء الشاشة مضاءة'), tt('Pendant une session', 'أثناء الجلسة')) + setTog('bg', '📲', tt('Continuer en arrière-plan', 'العمل في الخلفية'), tt('Garde la minuterie active quand l’écran est verrouillé', 'يُبقي المؤقّت يعمل عند قفل الشاشة')) + setTog('ntf', '🔔', tt('Notification de fin', 'إشعار النهاية'), tt('Quand l’application est en arrière-plan', 'عندما يكون التطبيق في الخلفية')) +
     '<div class="sub" style="margin-top:6px">' + tt('Ces réglages sont gardés sur cet appareil.', 'تُحفظ هذه الإعدادات على هذا الجهاز.') + '</div></details></section>';
@@ -1802,6 +1803,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'wgedit') goalSheet();
   else if (a === 'hiedit') hiSheet();
   else if (a === 'aimedit') aimSheet();
+  else if (a === 'qttog') { D.qtOff = D.qtOff ? 0 : 1; save(); render(); toast(D.qtOff ? tt('Pensée du jour masquée', 'تم إخفاء حكمة اليوم') : tt('Pensée du jour affichée', 'تم إظهار حكمة اليوم')); }
   else if (a === 'aimsave') { var cl1 = function (v, n) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, n); }; D.aim = cl1(($('aimIn') || {}).value, AIMMAX); D.aimR = cl1(($('aimRIn') || {}).value, AIMRMAX); D.aimOff = ($('aimOn') && !$('aimOn').checked) ? 1 : 0; save(); closeSheet(); render(); toast(tt('Objectif enregistré 🏆', 'تم حفظ هدفك 🏆')); }
   else if (a === 'pkall') { U.pkAll = !U.pkAll; render(); }
   else if (a === 'hichip') { var hin = $('hiIn'); if (hin) { hin.value = el.getAttribute('data-v') || ''; hin.focus(); } }
