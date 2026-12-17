@@ -37,3 +37,10 @@ Tout est à la **racine** (dossier plat), publié par **GitHub Pages** : https:/
 ## Façon de travailler
 - Petites étapes, plan court d'abord, puis une modification à la fois qu'Ib peut tester sur son téléphone. Après chaque lot : dire en arabe ce qui change, ce qui est testé, et comment mettre à jour (fusionner la proposition → attendre 1-2 minutes → fermer et rouvrir l'application 2 fois).
 - Une ancienne copie de l'app existe comme Artifact claude.ai (https://claude.ai/artifact/MRAQ1AdkJzmXAyvi8FeHi3) : elle n'est plus la référence et ses données sont séparées de celles du téléphone.
+
+## App séparée « Ma Bibliothèque » (dossier `bibliotheque/`)
+- Demandée par Ib comme **application séparée** (pas un onglet de StudyFlow). Adresse : https://ibtissemkhames-hue.github.io/studyflow/bibliotheque/ — s'installe à part (son propre `manifest.webmanifest`, `sw.js`, icônes).
+- Données : **IndexedDB `bib_v1`** (tables `items`, `blobs`, `thumbs`) + `localStorage bib_set` (langue). Ne touche jamais à `sf2_state_v1`. Fichiers seulement dans le téléphone, pas de synchronisation.
+- `bibliotheque/sw.js` : `VERSION = 'bib-vN'`, à augmenter à chaque modification. Les deux service workers partagent la liste des caches du site : chacun ne supprime que ses propres caches (`sf-…` / `bib-…`).
+- PDF affichés avec pdf.js 4.10.38 (build legacy) copié dans `bibliotheque/pdfjs/` (licence Apache 2.0).
+- Étape 1 faite : PDF, images, autres fichiers (ajout, matière, recherche, filtres, visionneuse, partager/télécharger, suppression avec confirmation + « Annuler »). Prévu ensuite : notes écrites, liens, notes vocales.
