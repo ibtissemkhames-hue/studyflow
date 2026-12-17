@@ -271,7 +271,7 @@ function cleanProg(x) {
       var ns = { id: IDRE.test(String(s.id || '')) ? String(s.id) : uid(), name: String(s.name || ''), lessons: [] };
       (s.lessons || []).forEach(function (l) {
         var y = { id: IDRE.test(String(l.id || '')) ? String(l.id) : uid(), t: String(l.t || ''), p: Math.min(4, Math.max(1, +l.p || 2)), m: Math.min(4, Math.max(0, +l.m || 0)), s: (l.s === 'done' || l.s === 'skip') ? l.s : 'todo' };
-        if (isDate(l.d)) y.d = l.d; if (l.q) y.q = 1; if (l.q && isDate(l.qd)) y.qd = l.qd; if (l.qn > 0) y.qn = Math.round(+l.qn); if (l.rv) y.rv = 1; if (isDate(l.rvAt)) y.rvAt = l.rvAt; if (l.e > 0) y.e = +l.e; if (Array.isArray(l.qh)) y.qh = l.qh.filter(function (e) { return Array.isArray(e) && isDate(e[0]) && +e[1] > 0; }).map(function (e) { var n = Math.round(+e[1]), g = Math.round(+e[3]), c = Math.round(+e[2]); return (g > 0 && g <= n && c >= 0 && c <= g) ? [e[0], n, c, g] : [e[0], n]; }); if (l.qt > 0) y.qt = Math.round(+l.qt); if (l.qp && !l.q) y.qp = 1; if (l.sp && y.s !== 'done') y.sp = 1;
+        if (isDate(l.d)) y.d = l.d; if (l.q) y.q = 1; if (l.q && isDate(l.qd)) y.qd = l.qd; if (l.qn > 0) y.qn = Math.round(+l.qn); if (l.rv) y.rv = 1; if (isDate(l.rvAt)) y.rvAt = l.rvAt; if (l.e > 0) y.e = +l.e; if (Array.isArray(l.qh)) y.qh = l.qh.filter(function (e) { return Array.isArray(e) && isDate(e[0]) && +e[1] > 0; }).map(function (e) { var n = Math.round(+e[1]), g = Math.round(+e[3]), c = Math.round(+e[2]); return (g > 0 && g <= n && c >= 0 && c <= g) ? [e[0], n, c, g] : [e[0], n]; }); if (l.qt > 0) y.qt = Math.round(+l.qt); if (l.qp && !l.q) y.qp = 1; if (l.sp && y.s !== 'done') y.sp = 1; if (l.nq && y.s === 'done') y.nq = 1;
         ns.lessons.push(y);
       }); nb.subjects.push(ns);
     }); q.blocs.push(nb);
@@ -334,9 +334,19 @@ function loadSample() {
 }
 
 /* ================= actions sur les leçons ================= */
+/* une leçon n'est « barrée » que si elle est étudiée ET (QCM fait OU marquée « terminée sans QCM » : champ nq) */
+function lesFull(l) { return l.s === 'done' && !!(l.q || l.nq); }
+function qcmAsk(id) {
+  var f = findLesson(cur(), id); if (!f) return; var l = f.l; SHR = function () { qcmAsk(id); };
+  sheet('<h3>✓ ' + tt('Leçon étudiée', 'تمت دراسة الدرس') + '</h3><p dir="auto" style="margin-bottom:4px"><b>' + esc(l.t) + '</b></p><p class="sub" style="margin-bottom:10px">' + tt('Et les QCM de cette leçon ? Elle ne sera barrée dans vos tâches qu’une fois les QCM faits, ou si vous la considérez terminée.', 'وماذا عن أسئلة QCM لهذا الدرس؟ لن يُشطب من مهامك إلا بعد حلّ الأسئلة، أو إذا اعتبرتِه منتهيًا.') + '</p>' +
+    '<button class="btn pr wide" data-act="qcm" data-id="' + esc(id) + '">✅ ' + tt('Faire les QCM maintenant', 'حلّ الأسئلة الآن') + '</button>' +
+    '<button class="btn wide" style="margin-top:8px" data-act="close">⏳ ' + tt('Plus tard (reste dans mes tâches)', 'لاحقًا (يبقى في مهامي)') + '</button>' +
+    '<button class="btn wide" style="margin-top:8px" data-act="nqset" data-id="' + esc(id) + '">✓ ' + tt('Considérer la leçon terminée (sans QCM)', 'اعتبار الدرس منتهيًا (دون QCM)') + '</button>');
+}
+function afterFinish(id) { var f = findLesson(cur(), id); if (f && !f.l.q) qcmAsk(id); else toast(tt('Leçon terminée ✓', 'تم إنهاء الدرس ✓')); }
 function toggleStudy(id) {
   var p = cur(), f = findLesson(p, id); if (!f) return; var l = f.l;
-  if (l.s === 'done') { l.s = 'todo'; delete l.d; if (studyMin(id) > 0) l.sp = 1; } else { l.s = 'done'; l.d = today(); delete l.sp; }
+  if (l.s === 'done') { l.s = 'todo'; delete l.d; delete l.nq; if (studyMin(id) > 0) l.sp = 1; } else { l.s = 'done'; l.d = today(); delete l.sp; }
   D.tasks.forEach(function (x) { if (x.st && x.les === id) x.x = l.s === 'done'; });
   save(); render();
 }
@@ -372,7 +382,7 @@ function studySave(id, fin) {
   if (fin) { l.s = 'done'; l.d = today(); delete l.sp; D.tasks.forEach(function (x) { if (x.st && x.les === id) x.x = true; }); }
   else { l.sp = 1; }
   save(); closeSheet(); render();
-  toast(fin ? tt('Leçon terminée ✓', 'تم إنهاء الدرس ✓') : tt('Enregistré · leçon commencée', 'تم الحفظ · الدرس قيد الدراسة'));
+  if (fin) afterFinish(id); else toast(tt('Enregistré · leçon commencée', 'تم الحفظ · الدرس قيد الدراسة'));
 }
 /* bonnes réponses : une séance qh = [date, n] ou [date, n, c, g] ; c = bonnes réponses, g = questions corrigées (g ≤ n). Facultatif. */
 function qhAdd(l, d, v, c) {
@@ -477,6 +487,8 @@ function lesSheet(id) {
   } else h += '<p class="sub" style="margin:0 0 4px">' + tt('Aucun QCM enregistré.', 'لا توجد أسئلة QCM مسجّلة.') + '</p>';
   var qmn = 0; D.acts.forEach(function (a) { if (a.ty === 'qcm' && a.les === id && !(a.q > 0)) qmn += (+a.m || 0); });
   if (qmn > 0) h += row(tt('Temps passé sur les QCM', 'الوقت المقضي في الأسئلة'), esc(fmtTotal(qmn)));
+  if (l.s === 'done' && !l.q) h += l.nq ? '<div class="sub" style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">✓ ' + tt('Considérée terminée sans QCM', 'اعتُبر منتهيًا دون QCM') + '<button class="btn sm" data-act="nqundo" data-id="' + esc(id) + '">' + tt('Remettre les QCM à faire', 'إرجاع الأسئلة إلى «للإنجاز»') + '</button></div>'
+    : '<button class="btn wide" style="margin-top:12px" data-act="nqset" data-id="' + esc(id) + '">✓ ' + tt('Considérer terminée (sans QCM)', 'اعتباره منتهيًا (دون QCM)') + '</button>';
   if (l.s !== 'done') h += '<button class="btn pr wide" style="margin-top:12px" data-act="study" data-id="' + esc(id) + '">📖 ' + (l.sp ? tt('Continuer l’étude', 'متابعة الدراسة') : tt('Étudier cette leçon', 'دراسة هذا الدرس')) + '</button>';
   h += '<div class="row" style="margin-top:12px"><button class="ghost" data-act="close">' + tt('Fermer', 'إغلاق') + '</button><button class="big" data-act="qcm" data-id="' + esc(id) + '">QCM</button></div>';
   sheet(h);
@@ -592,14 +604,14 @@ function todayCounts(p) {
 }
 function flagBtn(l) { return '<button class="flg' + (l.rv ? ' on' : '') + '" data-act="flag" data-id="' + esc(l.id) + '" aria-label="' + tt('À revoir', 'للمراجعة') + '"><svg class="i"><use href="#i-flag"/></svg></button>'; }
 function rowNew(l, late) {
-  var dn = l.s === 'done', sp = !dn && l.sp, sm = studyMin(l.id);
-  return '<div class="it' + (dn ? ' done' : '') + (l.q ? ' qdone' : '') + '"><span class="dot"></span><div class="ti"><div class="trow"><b dir="auto" class="lk" data-act="les" data-id="' + esc(l.id) + '">' + esc(l.t) + '</b>' + flagBtn(l) + '</div><div class="meta"><span class="pl' + (late ? ' lt' : '') + '"' + (sp && !late ? ' style="background:#FFF1D6;color:#8A5A00"' : '') + '>' + (sp ? '⏳ ' + (sm ? (ar() ? fmtTotal(sm) : fmtMin(sm)) : tt('Commencée', 'قيد الدراسة')) : late ? tt('En retard', 'متأخر') : tt('Nouvelle leçon', 'درس جديد')) + '</span><div class="acts">' +
+  var dn = l.s === 'done', sp = !dn && l.sp, sm = studyMin(l.id), full = lesFull(l), half = dn && !full;
+  return '<div class="it' + (full ? ' done' : '') + (half ? ' half' : '') + (l.q ? ' qdone' : '') + '"><span class="dot"></span><div class="ti"><div class="trow"><b dir="auto" class="lk" data-act="les" data-id="' + esc(l.id) + '">' + esc(l.t) + '</b>' + flagBtn(l) + '</div><div class="meta"><span class="pl' + (late ? ' lt' : '') + '"' + (sp && !late ? ' style="background:#FFF1D6;color:#8A5A00"' : '') + '>' + (half ? '📋 ' + tt('Étudiée · QCM à faire', 'مدروس · QCM متبقٍّ') : sp ? '⏳ ' + (sm ? (ar() ? fmtTotal(sm) : fmtMin(sm)) : tt('Commencée', 'قيد الدراسة')) : late ? tt('En retard', 'متأخر') : tt('Nouvelle leçon', 'درس جديد')) + '</span><div class="acts">' +
     '<button class="bt nv" data-act="study" data-id="' + esc(l.id) + '">' + (dn ? '<svg class="i"><use href="#i-check"/></svg>' : '<svg class="i"><use href="#i-book"/></svg>') + (sp ? tt('Continuer', 'تابعي') : tt('Étudier', 'ادرس')) + '</button>' +
     '<button class="bt qc" data-act="qcm" data-id="' + esc(l.id) + '">QCM' + (l.qn > 0 ? ' · ' + l.qn : '') + '</button></div></div></div></div>';
 }
 /* leçons étudiées avant aujourd'hui dont le QCM n'est pas encore fait */
 function lateQcm(p) {
-  var td = today(); return allLessons(p).filter(function (l) { return !l.q && ((l.s === 'done' && isDate(l.d) && l.d < td) || l.qp); }).sort(function (a, b) { return (a.d||'') < (b.d||'') ? -1 : (a.d||'') > (b.d||'') ? 1 : 0; });
+  var td = today(); return allLessons(p).filter(function (l) { return !l.q && !l.nq && ((l.s === 'done' && isDate(l.d) && l.d < td) || l.qp); }).sort(function (a, b) { return (a.d||'') < (b.d||'') ? -1 : (a.d||'') > (b.d||'') ? 1 : 0; });
 }
 function rowQcmLate(l) {
   return '<div class="it"><span class="dot"></span><div class="ti"><div class="trow"><b dir="auto" class="lk" data-act="les" data-id="' + esc(l.id) + '">' + esc(l.t) + '</b>' + flagBtn(l) + '</div><div class="meta"><span class="pl lt">' + (l.qp ? (l.qt > 0 ? (l.qn || 0) + ' / ' + l.qt + tt(' · reste ', ' · بقي ') + Math.max(0, l.qt - (l.qn || 0)) : (l.qn || 0) + tt(' résolues · à continuer', ' محلولة · للمتابعة')) : tt('Étudiée le ', 'دُرست في ') + esc(fshort(l.d))) + '</span><div class="acts"><button class="bt qc" data-act="qcm" data-id="' + esc(l.id) + '">QCM</button></div></div></div></div>';
@@ -712,7 +724,7 @@ function renderHome() {
   var seen = {}, news = [], pend = 0;
   D.tasks.forEach(function (x) { if (x.st && x.les && x.d === td && !seen[x.les]) { var f = findLesson(p, x.les); if (f && f.l.s !== 'skip') { seen[x.les] = 1; news.push(f.l); } } });
   var h = '';
-  news.forEach(function (l) { if (l.s !== 'done') pend++; h += rowNew(l, false); });
+  news.forEach(function (l) { if (!lesFull(l)) pend++; h += rowNew(l, false); });
   $('listNew').innerHTML = h || '<div class="sub" style="padding:6px 2px 8px">' + tt('Aucune nouvelle leçon prévue aujourd’hui.', 'لا توجد دروس جديدة مقررة اليوم.') + '</div>';
   // révisions
   var rv = reviewsDue(p), rdone = reviewedToday(p), lim = 6; h = '';
@@ -768,7 +780,8 @@ function dayRows(p, d, tasks, rev) {
   var td = today(), h = '';
   tasks.forEach(function (x) {
     var late = !x.x && x.d < td && x.st;
-    h += '<div class="tk' + (x.x ? ' dn' : '') + '"><button class="ck" data-act="task" data-id="' + esc(x.id) + '" aria-label="ok"><svg class="i"><use href="#i-check"/></svg></button><div class="tt' + (x.st && x.les ? ' lk' : '') + '" dir="auto"' + (x.st && x.les ? ' data-act="les" data-id="' + esc(x.les) + '"' : '') + '>' + esc(x.t) + '</div>' + (late ? '<span class="tag">' + tt('En retard', 'متأخر') + '</span>' : '') + '</div>';
+    var lf0 = x.st && x.les && findLesson(cur(), x.les);
+    h += '<div class="tk' + (x.x && (!lf0 || lesFull(lf0.l)) ? ' dn' : '') + '"><button class="ck" data-act="task" data-id="' + esc(x.id) + '" aria-label="ok"><svg class="i"><use href="#i-check"/></svg></button><div class="tt' + (x.st && x.les ? ' lk' : '') + '" dir="auto"' + (x.st && x.les ? ' data-act="les" data-id="' + esc(x.les) + '"' : '') + '>' + esc(x.t) + '</div>' + (late ? '<span class="tag">' + tt('En retard', 'متأخر') + '</span>' : '') + '</div>';
   });
   return h;
 }
@@ -1181,7 +1194,7 @@ function qcmHub() {
   var days = []; for (i = 6; i >= 0; i--) { var d = addDays(td, -i), v = m[d] || 0; days.push({ d: d, v: v }); s7 += v; if (v > mx) mx = v; }
   days.forEach(function (x) { bars += '<div><em>' + (x.v || '') + '</em><i style="height:' + (x.v && mx ? Math.max(5, Math.round(x.v / mx * 52)) : 3) + 'px;' + (x.v ? '' : 'opacity:.3') + '"></i><em>' + new Date(x.d + 'T12:00:00').toLocaleDateString(loc(), { weekday: 'narrow' }) + '</em></div>'; });
   var goal = +p.qg || 0, gh = goal ? '<div class="pbar" style="margin:8px 0 4px"><i style="width:' + Math.min(100, Math.round(week * 100 / goal)) + '%"></i></div><div class="sub">' + week + ' / ' + goal + ' ' + tt('questions cette semaine', 'سؤال هذا الأسبوع') + (week >= goal ? ' 🎉' : '') + '</div>' : '<div class="sub">' + tt('Aucun objectif défini.', 'لم تحدّدي هدفًا بعد.') + '</div>';
-  var ls = allLessons(p), part = ls.filter(function (l) { return !l.q && qhSum(l) > 0; }), ready = ls.filter(function (l) { return l.s === 'done' && !l.q && qhSum(l) === 0; });
+  var ls = allLessons(p), part = ls.filter(function (l) { return !l.q && qhSum(l) > 0; }), ready = ls.filter(function (l) { return l.s === 'done' && !l.q && !l.nq && qhSum(l) === 0; });
   var gc = 0, gg = 0; ls.forEach(function (l) { var sc = qhScore(l); if (sc) { gc += sc.c; gg += sc.g; } });
   var wk2 = weakLessons(p), wrow = function (x) { var l = x.l; return '<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><button class="cpr" style="flex:1;min-width:0" data-act="les" data-id="' + esc(l.id) + '"><span dir="auto">' + esc(l.t) + '</span><span class="cpbs"><span class="cpb" style="background:#FDECEC;color:#B4232C">' + x.sc.pct + ' %</span></span></button>' +
     '<button class="ghost" style="flex:none;min-height:0;height:40px;padding:0 10px" data-act="qcm" data-id="' + esc(l.id) + '">QCM</button>' +
@@ -1451,7 +1464,7 @@ function resetSheet() {
 }
 function doReset() {
   var p = cur(); if (!p) return;
-  allLessons(p).forEach(function (l) { l.s = 'todo'; delete l.d; delete l.q; delete l.qd; delete l.qn; delete l.qh; delete l.qt; delete l.qp; delete l.rvAt; delete l.e; });
+  allLessons(p).forEach(function (l) { l.s = 'todo'; delete l.d; delete l.nq; delete l.q; delete l.qd; delete l.qn; delete l.qh; delete l.qt; delete l.qp; delete l.rvAt; delete l.e; });
   var mine = {}; myActs().forEach(function (x) { mine[x.id] = 1; }); D.acts = D.acts.filter(function (x) { return !mine[x.id]; }); D.tasks = D.tasks.filter(function (x) { return !findLesson(p, x.les); }); delete p.plan;
   save(); render(); planSheet(p);
   toast(tt('Avancement effacé. Choisissez les paramètres du plan.', 'تم مسح التقدّم. اختاري إعدادات الخطة.'));
@@ -1696,7 +1709,7 @@ function pmAction(a, el) {
   else if (a === 'pmbreak') pmPhaseStart('break', pmBrkLen());
   else if (a === 'pmrevdone') { var rid = PR.id; pmClose(); if (!reviewedToday(cur()).some(function (x) { return x.id === rid; })) toggleRev(rid); }
   else if (a === 'pmagain') pmPhaseStart('focus', PR.focus);
-  else if (a === 'pmdone') { var id = PR.id; pmClose(); var f = findLesson(cur(), id); if (f && f.l.s !== 'done') { f.l.s = 'done'; f.l.d = today(); delete f.l.sp; D.tasks.forEach(function (x) { if (x.st && x.les === id) x.x = true; }); save(); render(); toast(tt('Leçon terminée ✓', 'تم إنهاء الدرس ✓')); } }
+  else if (a === 'pmdone') { var id = PR.id; pmClose(); var f = findLesson(cur(), id); if (f && f.l.s !== 'done') { f.l.s = 'done'; f.l.d = today(); delete f.l.sp; D.tasks.forEach(function (x) { if (x.st && x.les === id) x.x = true; }); save(); render(); afterFinish(id); } }
   else if (a === 'pmqcm') { var id2 = PR.id; pmClose(); qcmSheet(id2); }
   else if (a === 'pmfs') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { toast(tt('Plein écran non disponible ici.', 'ملء الشاشة غير متاح هنا.')); }); } catch (e) { toast(tt('Plein écran non disponible ici.', 'ملء الشاشة غير متاح هنا.')); } }
 }
@@ -1726,6 +1739,8 @@ document.addEventListener('click', function (e) {
   else if (a === 'studycont') studySave(id, false);
   else if (a === 'studyfin') studySave(id, true);
   else if (a === 'studyundo') { toggleStudy(id); closeSheet(); }
+  else if (a === 'nqset') { var fnq = findLesson(p, id); if (fnq) { fnq.l.nq = 1; save(); closeSheet(); render(); toastUndo(tt('Leçon terminée sans QCM ✓', 'تم اعتبار الدرس منتهيًا دون QCM ✓'), tt('Annuler', 'تراجع'), function () { delete fnq.l.nq; save(); render(); }); } }
+  else if (a === 'nqundo') { var fnu = findLesson(p, id); if (fnu) { delete fnu.l.nq; save(); render(); if (sheetOpen()) lesSheet(id); } }
   else if (a === 'mast') { var fmx = findLesson(p, id); if (fmx) { fmx.l.m = +el.getAttribute('data-v'); save(); render(); if (el.getAttribute('data-from') === 's') studySheet(id); else lesSheet(id); } }
   else if (a === 'pomo') { PM.id = id || ''; var pk0 = el.getAttribute('data-kind'); if (pk0) PM.kind = pk0; pmSetup(); }
   else if (a === 'pmkind') { PM.kind = el.getAttribute('data-v'); pmRender(); }
