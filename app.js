@@ -3,7 +3,7 @@
 /* ================= données ================= */
 var KEY = 'sf2_state_v1';
 var TYPES = ['lesson', 'qcm', 'annales', 'revision', 'other'];
-var OFF = [3, 10, 30, 75], GAP = [2, 5, 14, 30], OFF_FLAG = [2, 5, 10, 21, 45, 90], GAP_FLAG = [1, 3, 7, 14, 30, 60], CAP = Infinity, REST_CAP = Infinity;  /* pas de plafond : chaque révision reste à sa date idéale */
+var OFF = [1, 3, 7, 14, 30, 60], GAP = [1, 2, 4, 7, 14, 28], OFF_FLAG = [1, 2, 4, 7, 14, 30, 60], GAP_FLAG = [1, 1, 2, 3, 7, 14, 28], CAP = Infinity, REST_CAP = Infinity;  /* pas de plafond : chaque révision reste à sa date idéale */
 var D = { lang: 'fr', q: 0, cur: '', programs: {}, tasks: [], acts: [], goals: [], off: [], bk: '', since: '', snooze: '' };
 var U = { tab: 'home', pm: 'w', pw: '', pmo: '', sel: '' };
 var T = {
@@ -132,7 +132,7 @@ async function cloudInit() {
 /* ================= révisions espacées (calculées, aucune écriture automatique) ================= */
 function offs(l) { return l && l.rv ? OFF_FLAG : OFF; }
 function gaps(l) { return l && l.rv ? GAP_FLAG : GAP; }
-function scaleOf(l) { return !(l.m >= 1) ? 1 : l.m <= 1 ? 0.6 : l.m >= 4 ? 1.5 : 1; }  /* m=0 : maîtrise non renseignée → rythme normal J+3/10/30/75 */
+function scaleOf(l) { return !(l.m >= 1) ? 1 : l.m <= 1 ? 0.6 : l.m >= 4 ? 1.5 : 1; }  /* m=0 : maîtrise non renseignée → rythme normal J+1/3/7/14/30/60 */
 function buildTL(p) {
   var idx = {}, m = {};
   D.acts.forEach(function (a) { if (a.les && (a.ty === 'lesson' || a.ty === 'revision')) { var o = idx[a.les] || (idx[a.les] = { last: '', first: '', n: 0 }); if (a.d > o.last) o.last = a.d; if (!o.first || a.d < o.first) o.first = a.d; if (a.ty === 'revision') o.n++; } });
@@ -353,7 +353,7 @@ function toggleStudy(id) {
 function mastRow(l, from) {
   var cur0 = l.m >= 4 ? 4 : l.m === 1 ? 1 : l.m >= 2 ? 2 : 0;
   var b = function (v, lab) { return '<button class="btn sm" data-act="mast" data-id="' + esc(l.id) + '" data-v="' + v + '" data-from="' + from + '" style="flex:1;' + (cur0 === v ? 'background:var(--btn);border-color:var(--btn);color:#fff' : '') + '">' + lab + '</button>'; };
-  return '<div style="margin:6px 0 10px"><div class="sub" style="margin-bottom:6px">' + tt('Maîtrise (règle le rythme des révisions)', 'درجة الإتقان (تضبط وتيرة المراجعات)') + '</div><div style="display:flex;gap:8px">' + b(1, '😟 ' + tt('Faible', 'ضعيف')) + b(2, '🙂 ' + tt('Moyenne', 'متوسط')) + b(4, '😎 ' + tt('Bonne', 'جيد')) + '</div><div class="sub" style="margin-top:4px">' + (cur0 === 1 ? tt('Révisions plus rapprochées (×0,6).', 'مراجعات أقرب (×0٫6).') : cur0 === 4 ? tt('Révisions plus espacées (×1,5).', 'مراجعات أبعد (×1٫5).') : cur0 === 2 ? tt('Rythme normal J+3/10/30/75.', 'الوتيرة العادية J+3/10/30/75.') : tt('Non évaluée : rythme normal J+3/10/30/75.', 'غير مقيَّم: الوتيرة العادية J+3/10/30/75.')) + '</div></div>';
+  return '<div style="margin:6px 0 10px"><div class="sub" style="margin-bottom:6px">' + tt('Maîtrise (règle le rythme des révisions)', 'درجة الإتقان (تضبط وتيرة المراجعات)') + '</div><div style="display:flex;gap:8px">' + b(1, '😟 ' + tt('Faible', 'ضعيف')) + b(2, '🙂 ' + tt('Moyenne', 'متوسط')) + b(4, '😎 ' + tt('Bonne', 'جيد')) + '</div><div class="sub" style="margin-top:4px">' + (cur0 === 1 ? tt('Révisions plus rapprochées (×0,6).', 'مراجعات أقرب (×0٫6).') : cur0 === 4 ? tt('Révisions plus espacées (×1,5).', 'مراجعات أبعد (×1٫5).') : cur0 === 2 ? tt('Rythme normal J+1/3/7/14/30/60.', 'الوتيرة العادية J+1/3/7/14/30/60.') : tt('Non évaluée : rythme normal J+1/3/7/14/30/60.', 'غير مقيَّم: الوتيرة العادية J+1/3/7/14/30/60.')) + '</div></div>';
 }
 function studyMin(id) { var n = 0; D.acts.forEach(function (a) { if (a.ty === 'lesson' && a.les === id) n += (+a.m || 0); }); return n; }
 var SS = { id: '' };
@@ -468,7 +468,7 @@ function lesSheet(id) {
   ssn.forEach(function (a) { h += row(tt('Séance du ', 'جلسة ') + esc(fshort(a.d)), esc(fmtTotal(a.m))); });
   if (ssn.length > 1) h += row(tt('Temps total d’étude', 'مجموع وقت الدراسة'), esc(fmtTotal(studyMin(id))));
   h += mastRow(l, 'l');
-  if (l.rv) h += row('🚩', tt('À revoir (6 révisions)', 'للمراجعة (6 مراجعات)'));
+  if (l.rv) h += row('🚩', tt('À revoir (7 révisions)', 'للمراجعة (7 مراجعات)'));
   h += sec('🔁 ' + tt('Révisions', 'المراجعات'));
   var tl = l.s === 'done' ? buildTL(p)[id] : null, tot = offs(l).length;
   if (revs.length) revs.forEach(function (d, i) { h += row(tt('Révision ', 'المراجعة ') + (i + 1) + '/' + tot + ' ✓', esc(fdate(d))); });
@@ -883,7 +883,7 @@ function renderRev() {
   var p = cur(), box = $('tab-rev'); if (!p) { box.innerHTML = noProgCard(); return; }
   var td = today(), rd = reviewsDue(p), done = reviewedToday(p).length, byd = revByDay(p), h = '';
   h += pageTitle(icHtml('rev', '🔁'), tt('Calendrier des révisions', 'جدول المراجعات'));
-  h += '<details class="sub" style="margin:0 4px 10px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">ℹ️ ' + tt('Comment ça marche ?', 'كيف تعمل المراجعات؟') + '</summary><p style="margin:6px 0 0">' + tt('4 révisions par leçon (J+3, 10, 30, 75), 6 pour les leçons marquées 🚩 (2 de plus, plus rapprochées). Sans limite par jour. Une révision manquée n’est jamais supprimée : elle est reprise le jour de repos.', '4 مراجعات لكل درس (بعد 3 و10 و30 و75 يومًا)، و6 للدروس المعلَّمة 🚩 (مراجعتان إضافيتان أقرب موعدًا). دون حدّ يومي. المراجعة التي فاتتك لا تُحذف أبدًا: تُستأنف في يوم الراحة.') + '</p></details>';
+  h += '<details class="sub" style="margin:0 4px 10px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">ℹ️ ' + tt('Comment ça marche ?', 'كيف تعمل المراجعات؟') + '</summary><p style="margin:6px 0 0">' + tt('6 révisions par leçon (J+1, 3, 7, 14, 30, 60), 7 pour les leçons marquées 🚩 (1 de plus, plus rapprochées : J+1, 2, 4, 7, 14, 30, 60). Sans limite par jour. Une révision manquée n’est jamais supprimée : elle est reprise le jour de repos.', '6 مراجعات لكل درس (بعد 1 و3 و7 و14 و30 و60 يومًا)، و7 للدروس المعلَّمة 🚩 (مراجعة إضافية ومواعيد أقرب: 1 و2 و4 و7 و14 و30 و60). دون حدّ يومي. المراجعة التي فاتتك لا تُحذف أبدًا: تُستأنف في يوم الراحة.') + '</p></details>';
   var oa = overdueAll(p); h += motivHtml(oa.length); if (oa.length) h += '<button class="btn wide" data-act="spread" style="margin:0 0 10px">' + tt('Répartir automatiquement les ' + oa.length + ' révisions en retard…', 'توزيع المراجعات المتأخرة (' + oa.length + ') تلقائيًا…') + '</button>';
   var fl = allLessons(p).filter(function (l) { return l.rv; });
   if (fl.length) h += '<section class="card pg" style="margin-bottom:12px"><h3 style="margin:0 0 4px;color:var(--navy);font-size:15px">🚩 ' + tt('À revoir', 'للمراجعة') + ' · ' + fl.length + '</h3>' + fl.map(function (l) { return '<div class="ar" style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--bd)"><div style="flex:1;min-width:0" dir="auto">' + esc(l.t) + '</div><button class="btn sm" data-act="flag" data-id="' + esc(l.id) + '">' + tt('Revu ✓', 'تمت ✓') + '</button></div>'; }).join('') + '</section>';
@@ -907,7 +907,7 @@ function renderRev() {
   ds.forEach(function (d) {
     h += '<div class="dh">' + esc(fmt(d, { weekday: 'long', day: 'numeric', month: 'short' })) + ' · ' + byd[d].length + '</div>' + revRows(byd[d]);
   });
-  if (!rd.length && !ds.length && !done) h += '<section class="card pg emptyp"><p>' + tt('Aucune révision pour l’instant. Elles apparaissent après la première étude d’une leçon : J+3, 10, 30, 75.', 'لا توجد مراجعات الآن. تظهر بعد أول دراسة للدرس: بعد 3 و10 و30 و75 يومًا.') + '</p></section>';
+  if (!rd.length && !ds.length && !done) h += '<section class="card pg emptyp"><p>' + tt('Aucune révision pour l’instant. Elles apparaissent après la première étude d’une leçon : J+1, 3, 7, 14, 30, 60.', 'لا توجد مراجعات الآن. تظهر بعد أول دراسة للدرس: بعد 1 و3 و7 و14 و30 و60 يومًا.') + '</p></section>';
   h += '<p class="sub" style="text-align:center;margin-top:8px">' + tt('Ce sont des suggestions calculées : rien n’est modifié sans votre clic.', 'هذه اقتراحات محسوبة: لا يتغيّر شيء دون ضغطك.') + '</p>';
   box.innerHTML = h;
 }
