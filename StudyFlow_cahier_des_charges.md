@@ -59,6 +59,8 @@ Algorithme :
 4. Aperçu (nombre de leçons, jours, leçons/jour, premier et dernier pack, fin des leçons, période de révision finale, anciennes tâches auto remplacées), puis « Appliquer ».
 5. À l'application : remplacer les tâches auto non faites, garder les manuelles.
 
+- **Début en douceur** (paramètres du plan, optionnel) : 1, 2 ou 3 leçons par jour pendant 2 semaines, 1 mois ou 2 mois à partir du début du plan ; les leçons restantes sont réparties uniformément sur les jours suivants. La date de fin des leçons et l'ordre ne changent pas. Stocké dans `plan.lk` (leçons/jour) et `plan.lte` (date de fin de la période, exclue) ; conservé lors d'une replanification (« Garder »). Inactif si le rythme normal est déjà ≤ lk.
+
 ### 4.3 Replanification en cas de retard (point clé)
 - Bouton visible : « Replanifier depuis aujourd'hui (ordre conservé) ».
 - Base : les leçons non faites, **dans l'ordre actuel du plan** (par jour prévu puis ordre dans le jour), puis les leçons à faire jamais planifiées en fin de liste.
