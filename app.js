@@ -248,23 +248,30 @@ function genPlan(o, ent, p) {
   if (o.start > end) return { err: 'bad' };
   var days = []; for (var d = o.start; d <= end; d = addDays(d, 1)) { if ((o.off < 0 || new Date(d + 'T12:00:00').getDay() !== o.off) && !isOffDay(d)) days.push(d); }
   if (!days.length) return { err: 'bad' };
-  var asg = ent.map(function (e, i) { return { e: e, d: days[Math.min(days.length - 1, Math.floor(i * days.length / ent.length))] }; });
+  var asg, lk = o.lk > 0 ? o.lk : 0, L = (lk && isDate(o.lte)) ? days.filter(function (d) { return d < o.lte; }).length : 0, lgt = null;
+  /* début en douceur : lk leçon(s) par jour jusqu'à lte, puis le reste réparti uniformément sur les jours suivants (même date de fin, ordre conservé) */
+  if (L > 0 && L < days.length && ent.length / days.length > lk) {
+    var nL = Math.min(ent.length, L * lk), restD = days.slice(L), restN = ent.length - nL;
+    asg = ent.map(function (e, i) { return { e: e, d: i < nL ? days[Math.floor(i / lk)] : restD[Math.min(restD.length - 1, Math.floor((i - nL) * restD.length / restN))] }; });
+    lgt = { k: lk, n: nL, days: L, end: days[L - 1], per: restN / restD.length };
+  } else asg = ent.map(function (e, i) { return { e: e, d: days[Math.min(days.length - 1, Math.floor(i * days.length / ent.length))] }; });
   var old = D.tasks.filter(function (x) { return x.st && !x.x && findLesson(p, x.les); }).length;
-  return { asg: asg, days: days.length, n: ent.length, per: ent.length / days.length, lastDay: asg[asg.length - 1].d, finStart: finStart, old: old, first: ent[0].l.t, last: ent[ent.length - 1].l.t };
+  return { asg: asg, days: days.length, n: ent.length, per: ent.length / days.length, lastDay: asg[asg.length - 1].d, finStart: finStart, old: old, first: ent[0].l.t, last: ent[ent.length - 1].l.t, lgt: lgt };
 }
 function applyPlan(o, g, p) {
   D.tasks = D.tasks.filter(function (x) { return !(x.st && !x.x && findLesson(p, x.les)); });   // seules les tâches auto NON faites de CE programme sont remplacées
   g.asg.forEach(function (a) { D.tasks.push({ id: uid(), w: mondayOf(a.d), d: a.d, t: a.e.l.t, x: false, subj: a.e.sid, les: a.e.l.id, g: '', st: 1 }); });
-  p.plan = { exam: o.exam, start: o.start, fin: o.fin, off: o.off, order: o.order || 'prog', gen: today() }; p.target = o.exam;
+  p.plan = { exam: o.exam, start: o.start, fin: o.fin, off: o.off, order: o.order || 'prog', gen: today() }; if (o.lk > 0 && isDate(o.lte)) { p.plan.lk = o.lk; p.plan.lte = o.lte; } p.target = o.exam;
   save(); U.pw = mondayOf(today()); U.pm = 'w'; U.tab = 'plan'; render(); toast(tt(g.asg.length + ' leçons replanifiées', g.asg.length + ' درسًا أُعيدت جدولته'));
 }
-function planParams(p) { var pl = p.plan || {}; return { start: (pl.start && isDate(pl.start) && pl.start > today()) ? pl.start : today(), exam: pl.exam || p.target || '', fin: pl.fin != null ? pl.fin : 6, off: pl.off != null ? pl.off : 5, order: pl.order || 'prog' }; }
+function planParams(p) { var pl = p.plan || {}; return { start: (pl.start && isDate(pl.start) && pl.start > today()) ? pl.start : today(), exam: pl.exam || p.target || '', fin: pl.fin != null ? pl.fin : 6, off: pl.off != null ? pl.off : 5, order: pl.order || 'prog', lk: pl.lk > 0 ? pl.lk : 0, lte: isDate(pl.lte) ? pl.lte : '' }; }
 
 /* ================= import / export (format compatible avec l'ancienne version) ================= */
 var IDRE = /^[A-Za-z0-9_-]{1,40}$/;
 function cleanProg(x) {
   var q = { qg: Math.max(0, Math.min(2000, Math.round(+x.qg || 0))), wg: Math.max(0, Math.min(200, Math.round(+x.wg || 0))), wga: x.wga === 0 ? 0 : undefined, id: IDRE.test(String(x.id || '')) ? String(x.id) : uid(), name: String(x.name || 'Programme'), goal: String(x.goal || ''), start: String(x.start || ''), target: String(x.target || ''), created: +x.created || Date.now(), blocs: [] };
   if (x.plan && typeof x.plan === 'object') q.plan = { exam: String(x.plan.exam || ''), start: String(x.plan.start || ''), fin: Math.max(0, Math.min(26, +x.plan.fin || 0)), off: isFinite(+x.plan.off) ? +x.plan.off : -1, order: x.plan.order === 'prio' ? 'prio' : x.plan.order === 'pack' ? 'pack' : 'prog', gen: String(x.plan.gen || '') };
+  if (q.plan && +x.plan.lk >= 1 && isDate(x.plan.lte)) { q.plan.lk = Math.min(5, Math.round(+x.plan.lk)); q.plan.lte = x.plan.lte; }
   (x.blocs || []).forEach(function (b) {
     var nb = { id: IDRE.test(String(b.id || '')) ? String(b.id) : uid(), name: String(b.name || 'Pack'), subjects: [] };
     (b.subjects || []).forEach(function (s) {
@@ -1469,6 +1476,13 @@ function doReset() {
   save(); render(); planSheet(p);
   toast(tt('Avancement effacé. Choisissez les paramètres du plan.', 'تم مسح التقدّم. اختاري إعدادات الخطة.'));
 }
+function lightHtml(pr) {
+  var keep = pr.lk > 0 && pr.lte > today(), o = function (v, t, sel) { return '<option value="' + v + '"' + (sel ? ' selected' : '') + '>' + t + '</option>'; };
+  var dur = (keep ? o('keep', tt('Garder (jusqu’au ', 'إبقاؤها (حتى ') + esc(fshort(pr.lte)) + ')', true) : '') + o('0', tt('Non (rythme régulier)', 'لا (وتيرة منتظمة)'), !keep) + o('14', tt('2 semaines', 'أسبوعان')) + o('30', tt('1 mois', 'شهر واحد')) + o('60', tt('2 mois', 'شهران'));
+  var k = keep ? pr.lk : 1, kk = ''; for (var i = 1; i <= 3; i++) kk += o(i, i + ' ' + tt(i > 1 ? 'leçons / jour' : 'leçon / jour', i > 1 ? 'دروس / يوم' : 'درس / يوم'), i === k);
+  return '<label>' + tt('Début en douceur', 'بداية خفيفة') + '</label><div style="display:flex;gap:8px"><select id="pLt" style="flex:1.3">' + dur + '</select><select id="pLk" style="flex:1">' + kk + '</select></div>' +
+    '<p class="sub" style="margin:4px 0 8px">' + tt('Moins de leçons au début ; les suivantes sont rattrapées ensuite, sans changer la date de fin ni l’ordre.', 'دروس أقل في البداية، ثم تُعوَّض بعدها دون تغيير تاريخ النهاية ولا الترتيب.') + '</p>';
+}
 function planSheet(p) {
   var pr = planParams(p), wd = '';
   for (var i = -1; i < 7; i++) wd += '<option value="' + i + '"' + (pr.off === i ? ' selected' : '') + '>' + (i < 0 ? tt('Aucun', 'لا يوجد') : new Date(2024, 0, 7 + i).toLocaleDateString(ar() ? 'ar-DZ' : 'fr-FR', { weekday: 'long' })) + '</option>';
@@ -1477,6 +1491,7 @@ function planSheet(p) {
     '<label>' + tt('Date de l’examen', 'تاريخ الامتحان') + '</label><input type="date" id="pExam" value="' + esc(pr.exam) + '">' +
     '<label>' + tt('Semaines de révision finale', 'أسابيع المراجعة النهائية') + '</label><input type="text" inputmode="numeric" id="pFin" value="' + pr.fin + '">' +
     '<label>' + tt('Jour de repos', 'يوم الراحة') + '</label><select id="pOff">' + wd + '</select>' +
+    lightHtml(pr) +
     (p.plan ? '' : '<label>' + tt('Ordre des leçons', 'ترتيب الدروس') + '</label><select id="pOrd"><option value="prog">' + tt('Ordre du programme', 'ترتيب البرنامج') + '</option><option value="prio">' + tt('Par priorité (P1 d’abord)', 'حسب الأولوية') + '</option><option value="pack">' + tt('Pack par pack', 'حزمة بحزمة') + '</option></select>') +
     '<div class="row"><button class="ghost" data-act="close">' + tt('Annuler', 'إلغاء') + '</button><button class="big" data-act="planprev">' + tt('Voir l’aperçu', 'عرض المعاينة') + '</button></div>');
 }
@@ -1488,8 +1503,8 @@ function planPreview(p, o) {
   PV = { o: o, g: g };
   var five = g.asg.slice(0, 5).map(function (a) { return '<li>' + esc(fshort(a.d)) + ' — ' + esc(a.e.l.t) + '</li>'; }).join('');
   sheet('<h3>' + (p.plan ? tt('Aperçu : replanification', 'معاينة: إعادة الجدولة') : tt('Aperçu du plan', 'معاينة الخطة')) + '</h3><div class="sum">' +
-    tt('Leçons restantes', 'الدروس المتبقية') + ' : <b>' + g.n + '</b><br>' + tt('Jours d’étude', 'أيام الدراسة') + ' : <b>' + g.days + '</b><br>' + tt('≈ Leçons par jour', '≈ دروس في اليوم') + ' : <b>' + (Math.round(g.per * 10) / 10) + '</b><br>' + tt('Fin des leçons', 'نهاية الدروس') + ' : <b>' + esc(fdate(g.lastDay)) + '</b><br>' + tt('Révision finale', 'المراجعة النهائية') + ' : <b>' + esc(fdate(g.finStart)) + ' → ' + esc(fdate(o.exam)) + '</b><br>' + tt('Anciennes tâches remplacées', 'مهام قديمة ستُستبدل') + ' : <b>' + g.old + '</b>' +
-    '</div>' + (g.per > 12 ? '<p class="red">' + tt('Attention : plus de 12 leçons par jour.', 'تنبيه: أكثر من 12 درسًا في اليوم.') + '</p>' : '') +
+    tt('Leçons restantes', 'الدروس المتبقية') + ' : <b>' + g.n + '</b><br>' + tt('Jours d’étude', 'أيام الدراسة') + ' : <b>' + g.days + '</b><br>' + (g.lgt ? tt('Début en douceur', 'بداية خفيفة') + ' : <b>' + g.lgt.k + ' ' + tt('/ jour jusqu’au ', '/ يوم حتى ') + esc(fshort(g.lgt.end)) + '</b> (' + g.lgt.n + ' ' + tt('leçons', 'درسًا') + ')<br>' + tt('Puis ≈ leçons par jour', 'ثم ≈ دروس في اليوم') + ' : <b>' + (Math.round(g.lgt.per * 10) / 10) + '</b><br>' : tt('≈ Leçons par jour', '≈ دروس في اليوم') + ' : <b>' + (Math.round(g.per * 10) / 10) + '</b><br>') + tt('Fin des leçons', 'نهاية الدروس') + ' : <b>' + esc(fdate(g.lastDay)) + '</b><br>' + tt('Révision finale', 'المراجعة النهائية') + ' : <b>' + esc(fdate(g.finStart)) + ' → ' + esc(fdate(o.exam)) + '</b><br>' + tt('Anciennes tâches remplacées', 'مهام قديمة ستُستبدل') + ' : <b>' + g.old + '</b>' +
+    '</div>' + (g.lgt ? '<p class="sub">' + tt('Sans début en douceur : ≈ ', 'بدون بداية خفيفة: ≈ ') + (Math.round(g.per * 10) / 10) + tt(' leçons / jour. La date de fin reste la même.', ' دروس / يوم. تاريخ النهاية يبقى نفسه.') + '</p>' : '') + ((g.lgt ? g.lgt.per : g.per) > 12 ? '<p class="red">' + tt('Attention : plus de 12 leçons par jour.', 'تنبيه: أكثر من 12 درسًا في اليوم.') + '</p>' : '') +
     '<p style="margin-bottom:4px"><b>' + tt('Ordre conservé.', 'الترتيب محفوظ.') + '</b> ' + tt('Les 5 premières leçons :', 'أول 5 دروس:') + '</p><div class="sum"><ol>' + five + '</ol></div>' +
     '<p class="sub">' + tt('Aucune leçon terminée, tâche manuelle ni historique n’est touché.', 'لا يُمسّ أي درس منجز ولا مهمة يدوية ولا السجل.') + '</p>' +
     '<div class="row"><button class="ghost" data-act="planparams">' + tt('Modifier', 'تعديل') + '</button><button class="big" data-act="planapply">' + tt('Appliquer', 'تطبيق') + '</button></div>');
@@ -1499,7 +1514,9 @@ function readPlanForm(p) {
   if (!isDate(exam) || exam <= today()) { toast(tt('Saisissez une date d’examen future.', 'اكتبي تاريخ امتحان في المستقبل.')); return null; }
   var st = ($('pStart') || {}).value || ''; if (!isDate(st) || st < today()) st = today();
   if (st >= exam) { toast(tt('Le début doit précéder l’examen.', 'يجب أن يسبق البدء الامتحان.')); return null; }
-  return { exam: exam, start: st, fin: Math.max(0, Math.min(26, isFinite(fin) ? fin : 6)), off: isFinite(off) ? off : -1, order: ord };
+  var lt = ($('pLt') || {}).value || '0', lk = parseInt(($('pLk') || {}).value, 10) || 1, pr = planParams(p), lte = '';
+  if (lt === 'keep') { lte = pr.lte; lk = pr.lk; } else if (+lt > 0) lte = addDays(st, +lt); else lk = 0;
+  return { exam: exam, start: st, fin: Math.max(0, Math.min(26, isFinite(fin) ? fin : 6)), off: isFinite(off) ? off : -1, order: ord, lk: lte ? lk : 0, lte: lte };
 }
 function addMinSheet() {
   sheet('<h3>' + tt('Ajouter du temps d’étude', 'إضافة وقت دراسة') + '</h3><p style="margin-bottom:4px">' + tt('Saisissez les minutes étudiées (à la main, sans chronomètre).', 'اكتبي عدد الدقائق التي درستِها (يدويًا، بلا مؤقّت).') + '</p>' +
