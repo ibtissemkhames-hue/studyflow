@@ -35,5 +35,6 @@ Tout est à la **racine** (dossier plat), publié par **GitHub Pages** : https:/
 - `loadSample()` remplace toutes les données : ne jamais l'appeler sur les données réelles d'Ib.
 
 ## Façon de travailler
+- **Ib autorise Claude à fusionner lui-même les propositions (PR) dans `main`** une fois les tests faits (demande du 21/12/2026) : créer la PR, la fusionner, puis lui dire seulement d'attendre et de rouvrir l'app.
 - Petites étapes, plan court d'abord, puis une modification à la fois qu'Ib peut tester sur son téléphone. Après chaque lot : dire en arabe ce qui change, ce qui est testé, et comment mettre à jour (fusionner la proposition → attendre 1-2 minutes → fermer et rouvrir l'application 2 fois).
 - Une ancienne copie de l'app existe comme Artifact claude.ai (https://claude.ai/artifact/MRAQ1AdkJzmXAyvi8FeHi3) : elle n'est plus la référence et ses données sont séparées de celles du téléphone.
