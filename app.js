@@ -991,7 +991,7 @@ function renderSet() {
     setRow('🆕', tt('Nouveau programme', 'برنامج جديد'), '', 'newprog') + '</section>';
   h += '<section class="card pg">' + setRow('🏆', tt('Mon objectif', 'هدفي'), ([esc(aimRank()), esc(aimText())].filter(Boolean).join(' · ') || tt('Pas encore indiqué', 'لم يُحدَّد بعد')) + (D.aimOff ? ' · ' + tt('masqué', 'مخفي') : ''), 'aimedit') + setRow('👋', tt('Message d’accueil', 'رسالة الترحيب'), esc(hiText()) + (D.hiOff ? ' · ' + tt('masqué', 'مخفية') : ''), 'hiedit') + '</section>';
   h += '<section class="card pg"><details id="setPomo"' + (U.pmSet ? ' open' : '') + '><summary class="strow" style="list-style:none;cursor:pointer"><span class="si">🍅</span><span class="stx"><b>Pomodoro</b><small>' + tt('Durées, son, vibration, arrière-plan…', 'المدد، الصوت، الاهتزاز، الخلفية…') + '</small></span><span style="color:#C23B73;font-weight:700">' + (U.pmSet ? '⌄' : '›') + '</span></summary>' + setStep('focus', '🍅', tt('Durée de focus', 'مدة التركيز')) + setStep('brk', '☕', tt('Pause courte', 'الاستراحة القصيرة')) + setStep('lbrk', '🌙', tt('Pause longue (toutes les 4 sessions)', 'الاستراحة الطويلة (كل 4 جلسات)')) +
-    setTog('snd', '🔔', tt('Son de fin', 'صوت النهاية'), tt('Bip à la fin de chaque phase', 'نغمة عند نهاية كل مرحلة')) + setTog('vib', '📳', tt('Vibration', 'الاهتزاز'), tt('Selon le téléphone', 'حسب الهاتف')) + setTog('wake', '🔆', tt('Écran allumé', 'إبقاء الشاشة مضاءة'), tt('Pendant une session', 'أثناء الجلسة')) + setTog('bg', '📲', tt('Continuer en arrière-plan', 'العمل في الخلفية'), tt('Garde la minuterie active quand l’écran est verrouillé', 'يُبقي المؤقّت يعمل عند قفل الشاشة')) + setTog('ntf', '🔔', tt('Notification de fin', 'إشعار النهاية'), tt('Quand l’application est en arrière-plan', 'عندما يكون التطبيق في الخلفية')) +
+    setTog('ovr', '⏩', tt('Continuer après la durée', 'المتابعة بعد انتهاء المدة'), tt('Le chrono continue (+mm:ss) jusqu’à ce que vous l’arrêtiez', 'يواصل العدّ (+دقائق:ثوانٍ) حتى توقفيه بنفسك')) + setTog('snd', '🔔', tt('Son de fin', 'صوت النهاية'), tt('Bip à la fin de chaque phase', 'نغمة عند نهاية كل مرحلة')) + setTog('vib', '📳', tt('Vibration', 'الاهتزاز'), tt('Selon le téléphone', 'حسب الهاتف')) + setTog('wake', '🔆', tt('Écran allumé', 'إبقاء الشاشة مضاءة'), tt('Pendant une session', 'أثناء الجلسة')) + setTog('bg', '📲', tt('Continuer en arrière-plan', 'العمل في الخلفية'), tt('Garde la minuterie active quand l’écran est verrouillé', 'يُبقي المؤقّت يعمل عند قفل الشاشة')) + setTog('ntf', '🔔', tt('Notification de fin', 'إشعار النهاية'), tt('Quand l’application est en arrière-plan', 'عندما يكون التطبيق في الخلفية')) +
     '<div class="sub" style="margin-top:6px">' + tt('Ces réglages sont gardés sur cet appareil.', 'تُحفظ هذه الإعدادات على هذا الجهاز.') + '</div></details></section>';
   h += '<section class="card pg"><h3>💾 ' + tt('Données', 'البيانات') + '</h3><div class="sub" style="margin-bottom:6px">' + esc(cloudNote()) + '</div>' +
     setRow('📤', tt('Sauvegarde (exporter / importer)', 'النسخ الاحتياطي (تصدير / استيراد)'), bkAgeTxt(), 'backup') +
@@ -1537,8 +1537,8 @@ function doHeavy() {
 }
 
 /* ================= Pomodoro (minuteur lié à une leçon ou à un QCM) ================= */
-var SET = { focus: 25, brk: 5, lbrk: 15, snd: 1, vib: 1, wake: 1, bg: 1, ntf: 1 }, SK = 'sf2_set';
-function setLoad() { try { var r = JSON.parse(localStorage.getItem(SK) || 'null'); if (r && typeof r === 'object') { ['focus', 'brk', 'lbrk'].forEach(function (k) { var d = PDUR[k], v = +r[k]; if (d && v >= d.lim[0] && v <= d.lim[1]) SET[k] = Math.round(v); }); ['snd', 'vib', 'wake', 'bg', 'ntf'].forEach(function (k) { if (r[k] === 0 || r[k] === 1) SET[k] = r[k]; }); } } catch (e) { } PM.focus = SET.focus; PM.brk = SET.brk; PM.lbrk = SET.lbrk; }
+var SET = { focus: 25, brk: 5, lbrk: 15, snd: 1, vib: 1, wake: 1, bg: 1, ntf: 1, ovr: 1 }, SK = 'sf2_set';
+function setLoad() { try { var r = JSON.parse(localStorage.getItem(SK) || 'null'); if (r && typeof r === 'object') { ['focus', 'brk', 'lbrk'].forEach(function (k) { var d = PDUR[k], v = +r[k]; if (d && v >= d.lim[0] && v <= d.lim[1]) SET[k] = Math.round(v); }); ['snd', 'vib', 'wake', 'bg', 'ntf', 'ovr'].forEach(function (k) { if (r[k] === 0 || r[k] === 1) SET[k] = r[k]; }); } } catch (e) { } PM.focus = SET.focus; PM.brk = SET.brk; PM.lbrk = SET.lbrk; }
 function setStore() { try { localStorage.setItem(SK, JSON.stringify(SET)); } catch (e) { } }
 var PM = { id: '', kind: 'lesson', focus: 25, brk: 5, lbrk: 15 }, PK = 'sf2_pomo', PR = null, PTM = 0, WL = null, AC = null, PCIRC = 2 * Math.PI * 92;
 function pmLoad() { try { var r = JSON.parse(localStorage.getItem(PK) || 'null'); PR = r && typeof r === 'object' && r.id ? r : null; } catch (e) { PR = null; } }
@@ -1572,10 +1572,10 @@ function pmKeep(on) {
   } catch (e) { }
 }
 function pmAskNotif() { try { if (SET.ntf && 'Notification' in window && Notification.permission === 'default') { var r = Notification.requestPermission(); if (r && r.catch) r.catch(function () { }); } } catch (e) { } }
-function pmNotify() {
+function pmNotify(ov) {
   try {
     if (!SET.ntf || !('Notification' in window) || Notification.permission !== 'granted' || !document.hidden || !PR) return;
-    var dn = PR.phase === 'focus-done', t = dn ? tt('Session terminée 🎉', 'انتهت الجلسة 🎉') : tt('Pause terminée', 'انتهت الاستراحة'), b = dn ? tt('Prenez une pause ou continuez.', 'خذي استراحة أو تابعي.') : tt('Prête pour une nouvelle session ?', 'جاهزة لجلسة جديدة؟');
+    var dn = PR.phase === 'focus-done', t = ov ? tt('Durée atteinte ⏰', 'انتهت المدة ⏰') : dn ? tt('Session terminée 🎉', 'انتهت الجلسة 🎉') : tt('Pause terminée', 'انتهت الاستراحة'), b = ov ? tt('Le chrono continue. Arrêtez-le quand vous avez fini.', 'العدّ مستمر. أوقفيه عندما تنتهين.') : dn ? tt('Prenez une pause ou continuez.', 'خذي استراحة أو تابعي.') : tt('Prête pour une nouvelle session ?', 'جاهزة لجلسة جديدة؟');
     var o = { body: b, tag: 'sf-pomo', renotify: true, vibrate: [250, 120, 250], icon: ASSET + 'icon-192.png', badge: ASSET + 'icon-192.png' };
     if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function (r) { if (r && r.showNotification) r.showNotification(t, o); else new Notification(t, o); }).catch(function () { try { new Notification(t, o); } catch (x) { } });
     else new Notification(t, o);
@@ -1646,7 +1646,7 @@ function pmStart() {
   var p = cur(), f = PM.id && p ? findLesson(p, PM.id) : null;
   if (!f) return toast(tt('Choisissez d’abord une leçon.', 'اختاري الدرس أولًا.'));
   var fo = PM.focus > 0 ? PM.focus : 25;
-  PR = { id: PM.id, kind: PM.kind, focus: fo, brk: PM.brk, lbrk: PM.lbrk, n: 0, phase: 'focus', total: fo * 60000, endAt: Date.now() + fo * 60000, left: null };
+  PR = { id: PM.id, kind: PM.kind, focus: fo, brk: PM.brk, lbrk: PM.lbrk, n: 0, phase: 'focus', total: fo * 60000, endAt: Date.now() + fo * 60000, left: null, ovr: SET.ovr ? 1 : 0 };
   pmStore(); closeSheet(); pmAskNotif();
   try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { }
   try { var de = document.documentElement; if (de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen().catch(function () { }); } catch (e) { }
@@ -1662,7 +1662,7 @@ function pmShow() {
   var old = $('pomo'); if (old) old.remove(); if (!PR) return; var p = cur(), f = findLesson(p, PR.id); if (!f) { PR = null; pmStore(); return; }
   var el = document.createElement('div'); el.id = 'pomo'; el.className = 'pmo ' + (PR.phase === 'break' || PR.phase === 'break-done' ? 'b' : 'f');
   el.innerHTML = '<img class="pm-lf a" src="' + ASSET + 'feuille-1.webp" alt=""><img class="pm-lf b" src="' + ASSET + 'feuille-2.webp" alt=""><div class="pm-top"><span class="pm-ph" id="pmPh"></span><b dir="auto" class="pm-ti">' + esc(f.l.t) + '</b><span class="pm-kd">' + (PR.kind === 'qcm' ? '✅ QCM' : PR.kind === 'rev' ? '🔁 ' + tt('Révision', 'مراجعة') : '📖 ' + tt('Étude', 'دراسة')) + '</span></div>' +
-    '<div class="pm-art" id="pmArt"></div><div class="pm-mid"><svg class="pm-ring" viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="92"/><circle class="fg" id="pmArc" cx="100" cy="100" r="92" stroke-dasharray="' + PCIRC.toFixed(2) + '" stroke-dashoffset="0"/></svg><div class="pm-dig" dir="ltr"><span class="d m"></span><span class="d m"></span><span class="c">:</span><span class="d"></span><span class="d"></span></div></div>' +
+    '<div class="pm-art" id="pmArt"></div><div class="pm-mid"><svg class="pm-ring" viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="92"/><circle class="fg" id="pmArc" cx="100" cy="100" r="92" stroke-dasharray="' + PCIRC.toFixed(2) + '" stroke-dashoffset="0"/></svg><div class="pm-dig" dir="ltr"><span class="pl">+</span><span class="d m"></span><span class="d m"></span><span class="c">:</span><span class="d"></span><span class="d"></span></div></div>' +
     '<div class="pm-ctl"><button class="pm-s" data-act="pmstop" aria-label="stop">✕</button><button class="pm-p" id="pmPause" data-act="pmpause" aria-label="pause"></button><button class="pm-s" data-act="pmfs" aria-label="fullscreen">⛶</button></div><div class="pm-card" id="pmCard" hidden></div>';
   document.body.appendChild(el); pmWake(); pmKeep(true); clearInterval(PTM); PTM = setInterval(pmTick, 250); pmTick(true);
   if (PR.phase === 'focus-done' || PR.phase === 'break-done' || PR.phase === 'stop-confirm') pmCard();
@@ -1674,17 +1674,20 @@ function pmDigits(sec) {
 }
 function pmTick(force) {
   if (!PR || !$('pomo')) { clearInterval(PTM); return; }
-  var running = PR.phase === 'focus' || PR.phase === 'break', left = PR.left != null ? PR.left : (running ? Math.max(0, PR.endAt - Date.now()) : 0);
-  if (running && PR.left == null && left <= 0) return pmPhaseEnd();
+  var running = PR.phase === 'focus' || PR.phase === 'break', left = PR.left != null ? PR.left : (running ? PR.endAt - Date.now() : 0), ov = PR.phase === 'focus' && PR.ovr && left <= 0;
+  if (!ov && left < 0) left = 0;
+  if (running && PR.left == null && left <= 0 && !ov) return pmPhaseEnd();
+  if (ov && !PR.ov) { PR.ov = 1; pmStore(); pmBeep(); pmNotify(1); }   /* durée atteinte : on prévient une fois, le chrono continue */
   if (!running && PR.phase !== 'stop-confirm') left = 0;
-  pmDigits(Math.ceil(left / 1000));
+  var pe = $('pomo'); if (pe) pe.classList.toggle('ov', !!ov);
+  pmDigits(ov ? Math.floor(-left / 1000) : Math.ceil(left / 1000));
   var art = $('pmArt'), ak = PR.phase === 'break' || PR.phase === 'break-done' ? 'b' : 'f'; if (art && art.getAttribute('data-k') !== ak) { art.setAttribute('data-k', ak); art.innerHTML = ak === 'b' ? icHtml('tea', '☕') : '<img src="' + ASSET + 'banniere-livres.webp" alt="">'; }
-  var arc = $('pmArc'); if (arc) arc.setAttribute('stroke-dashoffset', (PCIRC * (1 - (PR.total ? left / PR.total : 0))).toFixed(2));
-  var ph = $('pmPh'); if (ph) ph.textContent = PR.phase === 'break' ? tt('Pause', 'استراحة') : PR.phase === 'break-done' ? tt('Pause terminée', 'انتهت الاستراحة') : PR.phase === 'focus-done' ? tt('Bravo !', 'أحسنتِ!') : PR.left != null ? tt('En pause', 'متوقّف مؤقتًا') : tt('Concentration', 'تركيز');
+  var arc = $('pmArc'); if (arc) arc.setAttribute('stroke-dashoffset', ov ? '0' : (PCIRC * (1 - (PR.total ? left / PR.total : 0))).toFixed(2));
+  var ph = $('pmPh'); if (ph) ph.textContent = PR.phase === 'break' ? tt('Pause', 'استراحة') : PR.phase === 'break-done' ? tt('Pause terminée', 'انتهت الاستراحة') : PR.phase === 'focus-done' ? tt('Bravo !', 'أحسنتِ!') : PR.left != null ? tt('En pause', 'متوقّف مؤقتًا') : ov ? tt('Temps supplémentaire', 'وقت إضافي') : tt('Concentration', 'تركيز');
   var pb = $('pmPause'); if (pb) { pb.textContent = PR.left != null ? '▶' : '❚❚'; pb.style.visibility = running ? 'visible' : 'hidden'; }
 }
 function pmPhaseEnd() {
-  if (PR.phase === 'focus') { pmRecord(PR.focus); PR.n = (PR.n || 0) + 1; PR.phase = 'focus-done'; } else PR.phase = 'break-done';
+  if (PR.phase === 'focus') { pmRecord(PR.focus); PR.n = (PR.n || 0) + 1; PR.phase = 'focus-done'; delete PR.fm; } else PR.phase = 'break-done';
   PR.left = null; pmStore(); pmBeep(); pmNotify(); pmKeep(true); var e = $('pomo'); if (e) e.className = 'pmo ' + (PR.phase === 'break-done' ? 'b' : 'f'); pmTick(); pmCard();
 }
 function pmBrkLen() { return (PR.n || 0) % 4 === 0 ? (PR.lbrk || 15) : PR.brk; }
@@ -1692,7 +1695,7 @@ function pmCard() {
   var c = $('pmCard'); if (!c || !PR) return; var f = findLesson(cur(), PR.id), btn = function (act, lab, cls) { return '<button class="' + (cls || 'pm-b') + '" data-act="' + act + '">' + lab + '</button>'; }, h = '';
   if (PR.phase === 'focus-done') {
     var bl = pmBrkLen();
-    h = '<div class="pm-tr">' + icHtml('trophy', '🏆') + '</div><div class="pm-ct">' + tt('Session terminée !', 'انتهت الجلسة!') + '</div><div class="pm-cm">' + PR.focus + ' min ' + tt('d’étude', 'دراسة') + '</div><div class="pm-lbx" dir="auto"><span>' + (PR.kind === 'qcm' ? '✅' : PR.kind === 'rev' ? '🔁' : '📖') + '</span><div><b>' + esc(f ? f.l.t : '') + '</b><small>' + (PR.kind === 'qcm' ? 'QCM' : PR.kind === 'rev' ? tt('Révision', 'مراجعة') : tt('Nouvelle leçon', 'درس جديد')) + '</small></div></div>';
+    h = '<div class="pm-tr">' + icHtml('trophy', '🏆') + '</div><div class="pm-ct">' + tt('Session terminée !', 'انتهت الجلسة!') + '</div><div class="pm-cm">' + (PR.fm || PR.focus) + ' min ' + tt('d’étude', 'دراسة') + '</div><div class="pm-lbx" dir="auto"><span>' + (PR.kind === 'qcm' ? '✅' : PR.kind === 'rev' ? '🔁' : '📖') + '</span><div><b>' + esc(f ? f.l.t : '') + '</b><small>' + (PR.kind === 'qcm' ? 'QCM' : PR.kind === 'rev' ? tt('Révision', 'مراجعة') : tt('Nouvelle leçon', 'درس جديد')) + '</small></div></div>';
     if (bl > 0) h += btn('pmbreak', '☕ ' + tt('Prendre une pause', 'استراحة') + ' (' + bl + ' min)', 'pm-b main');
     h += btn('pmagain', '▶ ' + tt('Nouvelle session', 'جلسة جديدة') + ' (' + PR.focus + ' min)', bl > 0 ? 'pm-b' : 'pm-b main');
     if (PR.kind === 'qcm') h += btn('pmqcm', '✅ ' + tt('Saisir mes QCM', 'تسجيل أسئلتي'));
@@ -1714,10 +1717,15 @@ function pmClose() {
   try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () { }); } catch (x) { }
   try { if (WL) { WL.release(); WL = null; } } catch (x) { } render();
 }
-function pmPhaseStart(phase, min) { pmKeep(true); PR.phase = phase; PR.total = min * 60000; PR.endAt = Date.now() + PR.total; PR.left = null; PR.pend = 0; pmStore(); var e = $('pomo'); if (e) e.className = 'pmo ' + (phase === 'break' ? 'b' : 'f'); var c = $('pmCard'); if (c) { c.hidden = true; c.innerHTML = ''; } pmTick(); }
+function pmPhaseStart(phase, min) { pmKeep(true); PR.phase = phase; PR.total = min * 60000; PR.endAt = Date.now() + PR.total; PR.left = null; PR.pend = 0; delete PR.ov; delete PR.fm; if (phase === 'focus') PR.ovr = SET.ovr ? 1 : 0; pmStore(); var e = $('pomo'); if (e) e.className = 'pmo ' + (phase === 'break' ? 'b' : 'f'); var c = $('pmCard'); if (c) { c.hidden = true; c.innerHTML = ''; } pmTick(); }
 function pmAction(a, el) {
   if (!PR) return;
-  if (a === 'pmpause') { if (PR.left != null) { PR.endAt = Date.now() + PR.left; PR.left = null; } else PR.left = Math.max(0, PR.endAt - Date.now()); pmStore(); pmTick(); }
+  if (a === 'pmpause') { if (PR.left != null) { PR.endAt = Date.now() + PR.left; PR.left = null; } else PR.left = PR.phase === 'focus' && PR.ovr ? PR.endAt - Date.now() : Math.max(0, PR.endAt - Date.now()); pmStore(); pmTick(); }
+  else if (a === 'pmstop' && PR.phase === 'focus' && PR.ovr && (PR.left != null ? PR.left : PR.endAt - Date.now()) <= 0) {
+    /* arrêt pendant le temps supplémentaire : la séance compte durée + dépassement */
+    var rl = PR.left != null ? PR.left : PR.endAt - Date.now(), fm = Math.max(1, Math.round((PR.total - rl) / 60000));
+    pmRecord(fm); PR.fm = fm; PR.n = (PR.n || 0) + 1; PR.phase = 'focus-done'; PR.left = null; delete PR.ov; pmStore(); var pe2 = $('pomo'); if (pe2) pe2.className = 'pmo f'; pmTick(); pmCard();
+  }
   else if (a === 'pmstop') { if (PR.phase === 'focus') { var cl = PR.left != null ? PR.left : Math.max(0, PR.endAt - Date.now()); PR.left = cl; PR.pes = Math.max(0, Math.floor((PR.total - cl) / 1000)); PR.pend = Math.round(PR.pes / 60); PR.phase = 'stop-confirm'; pmStore(); pmTick(); pmCard(); } else pmClose(); }
   else if (a === 'pmresume') { PR.phase = 'focus'; PR.endAt = Date.now() + PR.left; PR.left = null; pmStore(); $('pmCard').hidden = true; pmTick(); }
   else if (a === 'pmmin') { var mi = $('pmMin'); if (mi) { var mxv = +mi.max || 999; mi.value = Math.min(mxv, Math.max(1, (parseInt(mi.value, 10) || 0) + (+el.dataset.d))); } }
