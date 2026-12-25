@@ -569,6 +569,27 @@ function toggleRev(id) {
   if (i >= 0) D.acts.splice(i, 1); else { D.acts.push({ id: uid(), pid: D.cur, ty: 'revision', d: td, m: 0, les: id, subj: '', lb: '', n: '' }); var fr0 = findLesson(cur(), id); if (fr0) delete fr0.l.rvAt; }
   save(); render();
 }
+/* fenêtre « Réviser » : marquer la révision faite avec son temps (facultatif), ou modifier le temps / annuler si déjà faite aujourd'hui */
+function revTodayAct(id) { var td = today(), r = null; D.acts.forEach(function (a) { if (a.ty === 'revision' && a.les === id && a.d === td) r = a; }); return r; }
+function revSheet(id) {
+  SHR = function () { revSheet(id); };
+  var p = cur(), f = findLesson(p, id); if (!f) return; var l = f.l, a = revTodayAct(id), nd = D.acts.filter(function (x) { return x.ty === 'revision' && x.les === id; }).length, tot = offs(l).length;
+  var h = '<h3>🔁 ' + (a ? tt('Révisée aujourd’hui ✓', 'رُوجعت اليوم ✓') : tt('Révision', 'مراجعة')) + '</h3><p dir="auto" style="margin-bottom:4px"><b>' + esc(l.t) + '</b></p><p class="sub" style="margin:2px 0 8px">' + tt('Tour ', 'الجولة ') + Math.min(tot, a ? nd : nd + 1) + '/' + tot + '</p>';
+  h += '<label>' + tt('Temps de révision (min, facultatif)', 'وقت المراجعة (دقائق، اختياري)') + '</label><input id="minIn" type="text" inputmode="numeric" placeholder="20" aria-label="min" value="' + (a && a.m > 0 ? a.m : '') + '" style="width:100%;height:50px;border-radius:14px;border:1.5px solid var(--bd);font:inherit;font-size:20px;padding:0 14px;margin:6px 0"><div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px">' + [10, 15, 20, 30, 45, 60].map(function (m) { return '<button class="btn sm" data-act="chip" data-m="' + m + '">' + m + ' min</button>'; }).join('') + '</div>';
+  if (!a) h += '<div class="row" style="margin-bottom:8px"><button class="ghost" data-act="pomo" data-id="' + esc(id) + '" data-kind="rev">⏱ ' + tt('Lancer un Pomodoro', 'بدء جلسة بومودورو') + '</button></div><div class="row"><button class="ghost" data-act="close">' + tt('Annuler', 'إلغاء') + '</button><button class="big" data-act="revsave" data-id="' + esc(id) + '">✓ ' + tt('Révision faite', 'أنهيت المراجعة') + '</button></div>';
+  else h += '<div class="row"><button class="ghost" data-act="revundo" data-id="' + esc(id) + '">' + tt('Annuler la révision', 'إلغاء المراجعة') + '</button><button class="big" data-act="revsave" data-id="' + esc(id) + '">' + tt('Enregistrer', 'حفظ') + '</button></div>';
+  sheet(h);
+}
+function revSave(id) {
+  var v = minRead('minIn'); if (v < 0) return toast(tt('Saisissez un nombre de minutes valide.', 'اكتبي عددًا صحيحًا من الدقائق.'));
+  var a = revTodayAct(id), was = !!a;
+  if (a) a.m = v; else { D.acts.push({ id: uid(), pid: D.cur, ty: 'revision', d: today(), m: v, les: id, subj: '', lb: '', n: '' }); var f = findLesson(cur(), id); if (f) delete f.l.rvAt; }
+  save(); closeSheet(); render(); toast(was ? tt('Temps enregistré ✓', 'تم تسجيل الوقت ✓') : tt('Révision faite ✓', 'تمت المراجعة ✓') + (v > 0 ? ' · ' + v + ' min' : ''));
+}
+function revUndo(id) {
+  var a = revTodayAct(id); if (!a) return; var k = D.acts.indexOf(a); D.acts.splice(k, 1); save(); closeSheet(); render();
+  toastUndo(tt('Révision annulée', 'أُلغيت المراجعة'), tt('Annuler', 'تراجع'), function () { D.acts.splice(Math.min(k, D.acts.length), 0, a); save(); render(); });
+}
 function toggleTask(id) {
   var x = null; D.tasks.forEach(function (t) { if (t.id === id) x = t; }); if (!x) return;
   if (x.st && x.les && cur() && findLesson(cur(), x.les)) { studySheet(x.les); return; }
@@ -1035,7 +1056,7 @@ function minListHtml(d) {
   return '<div style="margin:2px 0 10px"><div class="sub" style="margin-bottom:4px">' + tt('Déjà saisi ce jour-là', 'المُدخَل مسبقًا في هذا اليوم') + '</div>' + rows.map(function (x) { return '<div class="ar" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd)"><div style="flex:1;min-width:0" dir="auto">' + esc(fmtTotal(x.m) + ' · ' + actLabel(x, cur())) + '</div><button class="x" data-act="delmin" data-id="' + esc(x.id) + '" aria-label="x" style="width:28px;height:28px;border-radius:50%;background:#F1F3FA">×</button></div>'; }).join('') + '</div>';
 }
 function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; t.onclick = function () { t.remove(); }; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
-var STK = [], CURSH = null, SHR = null, NAVPUSH = { replan: 1, cpgo: 1, study: 1, qcm: 1, les: 1, cpdel: 1, qgedit: 1, cprand: 1, cpqlist: 1, dayopen: 1, cpback: 0 };
+var STK = [], CURSH = null, SHR = null, NAVPUSH = { revise: 1, replan: 1, cpgo: 1, study: 1, qcm: 1, les: 1, cpdel: 1, qgedit: 1, cprand: 1, cpqlist: 1, dayopen: 1, cpback: 0 };
 function sheet(html) { CURSH = { html: html, redo: SHR }; SHR = null; $('layer').innerHTML = '<div class="ov" data-act="close"><div class="sh" role="dialog"><div class="shbar"><button class="shback" data-act="sback">' + (ar() ? 'رجوع' : 'Retour') + '</button></div>' + html + '</div></div>'; }
 function sheetOpen() { return !!$('layer').querySelector('.sh'); }
 function pushSheet() { var sh = $('layer').querySelector('.sh'); if (sh && CURSH) STK.push({ html: CURSH.html, redo: CURSH.redo, y: sh.scrollTop }); }
@@ -1823,7 +1844,9 @@ document.addEventListener('click', function (e) {
   else if (a === 'qcmcont') saveQcm(id, 'cont');
   else if (a === 'qhdel') qcmDel(id, +el.getAttribute('data-k'));
   else if (a === 'qcmundo') { qcmReset(id); closeSheet(); }
-  else if (a === 'revise') toggleRev(id);
+  else if (a === 'revise') revSheet(id);
+  else if (a === 'revsave') revSave(id);
+  else if (a === 'revundo') revUndo(id);
   else if (a === 'task') toggleTask(id);
   else if (a === 'tab') { if (sheetOpen()) closeSheet(); U.tab = el.getAttribute('data-tab'); render(); window.scrollTo(0, 0); }
   else if (a === 'qlate' || (a === 'late' && p && !lateLessons(p).length)) { U.tab = 'rev'; render(); setTimeout(function () { var sqq = $('revQcm'); if (sqq) sqq.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
