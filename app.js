@@ -1056,7 +1056,7 @@ function minListHtml(d) {
   return '<div style="margin:2px 0 10px"><div class="sub" style="margin-bottom:4px">' + tt('Déjà saisi ce jour-là', 'المُدخَل مسبقًا في هذا اليوم') + '</div>' + rows.map(function (x) { return '<div class="ar" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd)"><div style="flex:1;min-width:0" dir="auto">' + esc(fmtTotal(x.m) + ' · ' + actLabel(x, cur())) + '</div><button class="x" data-act="delmin" data-id="' + esc(x.id) + '" aria-label="x" style="width:28px;height:28px;border-radius:50%;background:#F1F3FA">×</button></div>'; }).join('') + '</div>';
 }
 function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; t.onclick = function () { t.remove(); }; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
-var STK = [], CURSH = null, SHR = null, NAVPUSH = { revise: 1, replan: 1, cpgo: 1, study: 1, qcm: 1, les: 1, cpdel: 1, qgedit: 1, cprand: 1, cpqlist: 1, dayopen: 1, cpback: 0 };
+var STK = [], CURSH = null, SHR = null, NAVPUSH = { simadd: 1, simedit: 1, revise: 1, replan: 1, cpgo: 1, study: 1, qcm: 1, les: 1, cpdel: 1, qgedit: 1, cprand: 1, cpqlist: 1, dayopen: 1, cpback: 0 };
 function sheet(html) { CURSH = { html: html, redo: SHR }; SHR = null; $('layer').innerHTML = '<div class="ov" data-act="close"><div class="sh" role="dialog"><div class="shbar"><button class="shback" data-act="sback">' + (ar() ? 'رجوع' : 'Retour') + '</button></div>' + html + '</div></div>'; }
 function sheetOpen() { return !!$('layer').querySelector('.sh'); }
 function pushSheet() { var sh = $('layer').querySelector('.sh'); if (sh && CURSH) STK.push({ html: CURSH.html, redo: CURSH.redo, y: sh.scrollTop }); }
@@ -1210,7 +1210,7 @@ function spreadSheet() {
 }
 /* ---- recherche dans le plan ---- */
 /* ---- Centre QCM ---- */
-function qDayMap(p) { var m = {}; allLessons(p).forEach(function (l) { qcmMigrate(l); (l.qh || []).forEach(function (e) { if (e && isDate(e[0])) m[e[0]] = (m[e[0]] || 0) + (+e[1] || 0); }); }); return m; }
+function qDayMap(p) { var m = {}; allLessons(p).forEach(function (l) { qcmMigrate(l); (l.qh || []).forEach(function (e) { if (e && isDate(e[0])) m[e[0]] = (m[e[0]] || 0) + (+e[1] || 0); }); }); myActs().forEach(function (x) { if ((x.ty === 'qcm' || x.ty === 'annales') && x.q > 0 && isDate(x.d)) m[x.d] = (m[x.d] || 0) + (+x.q); }); return m; }
 function qhRows(arr, max) {
   return arr.slice(0, max).map(function (l) { var n = qhSum(l); return '<button class="cpr" data-act="qcm" data-id="' + esc(l.id) + '"><span dir="auto">' + esc(l.t) + '</span><span class="cpbs">' + (n > 0 ? '<span class="cpb pt">📋 ' + n + '</span>' : '') + '</span></button>'; }).join('');
 }
@@ -1236,10 +1236,51 @@ function qcmHub() {
     (gg ? '<div class="sub" style="margin:-2px 0 8px;text-align:center">' + tt('Réussite globale : ', 'نسبة النجاح العامة: ') + '<b>' + Math.round(gc * 100 / gg) + ' %</b> (' + gc + '/' + gg + ')</div>' : '') +
     '<div class="hs"><div class="mbars">' + bars + '</div></div>' + weakH +
     '<div class="hs"><h4 class="hh">🎯 ' + tt('Objectif QCM de la semaine', 'هدف QCM للأسبوع') + '</h4>' + gh + '<button class="cpa" data-act="qgedit" style="height:40px;font-size:13px;margin:8px 0 0">' + (goal ? tt('Modifier l’objectif', 'تعديل الهدف') : tt('Définir un objectif', 'تحديد هدف')) + '</button></div>' +
+    simHubHtml() +
     '<div class="hs"><h4 class="hh">✍️ ' + tt('Enregistrer une séance QCM', 'تسجيل جلسة QCM') + '</h4><input id="qhQ" type="search" dir="auto" autocomplete="off" placeholder="' + tt('🔍 Chercher la leçon…', '🔍 ابحثي عن الدرس…') + '" style="height:44px;font-size:15px;margin:0"><div id="qhRes"></div></div>' +
     '<div class="hs"><h4 class="hh">▶️ ' + tt('Continuer ce que vous avez commencé', 'أكملي ما بدأتِه') + ' · ' + part.length + '</h4>' + (part.length ? qhRows(part, 8) + more(part.length) : '<div class="sub">' + tt('Rien en cours.', 'لا شيء قيد التنفيذ.') + '</div>') + '</div>' +
     '<div class="hs"><h4 class="hh">✅ ' + tt('Prêtes à résoudre (leçons étudiées)', 'جاهزة للحل (دروس مدروسة)') + ' · ' + ready.length + '</h4>' + (ready.length ? qhRows(ready, 8) + more(ready.length) : '<div class="sub">' + tt('Aucune pour le moment.', 'لا يوجد حاليًا.') + '</div>') + '</div>' +
     '<div class="row"><button class="ghost" data-act="close">' + tt('Fermer', 'إغلاق') + '</button></div>');
+}
+/* ---- simulations / examens blancs : séance QCM sur plusieurs leçons, non liée à une leçon (act ty 'annales', q = questions, c = bonnes réponses, m = minutes, n '#sim') ---- */
+function simList() { return myActs().filter(function (x) { return x.ty === 'annales' && x.q > 0; }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }); }
+function simHubHtml() {
+  var l = simList(), q = 0, c = 0, g = 0; l.forEach(function (x) { q += +x.q; if (x.c >= 0 && x.c != null) { c += +x.c; g += +x.q; } });
+  var rows = l.slice(0, 6).map(function (x) { return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd);font-size:14px"><span dir="auto" style="flex:1;min-width:0"><b>' + esc(x.lb || tt('Simulation', 'محاكاة')) + '</b><br><span class="sub">' + esc(fshort(x.d)) + ' · ' + x.q + ' QCM' + (x.c != null ? ' · ' + x.c + '/' + x.q + ' (' + Math.round(x.c * 100 / x.q) + ' %)' : '') + (x.m > 0 ? ' · ' + esc(fmtTotal(x.m)) : '') + '</span></span><button class="ghost" style="flex:none;min-height:0;height:34px;padding:0 10px" data-act="simedit" data-id="' + esc(x.id) + '">✏️</button></div>'; }).join('');
+  return '<div class="hs"><h4 class="hh">📝 ' + tt('Simulations / examens blancs', 'المحاكاة / الامتحانات التجريبية') + (l.length ? ' · ' + l.length : '') + '</h4>' +
+    '<div class="sub" style="margin-bottom:4px">' + tt('Pour une séance qui mélange plusieurs leçons.', 'لجلسة أسئلة تشمل عدة دروس.') + (g ? ' ' + tt('Réussite : ', 'النجاح: ') + '<b>' + Math.round(c * 100 / g) + ' %</b>' : '') + '</div>' + rows +
+    '<button class="cpa" data-act="simadd" style="height:40px;font-size:13px;margin:8px 0 0">➕ ' + tt('Enregistrer une simulation', 'تسجيل محاكاة') + '</button></div>';
+}
+function simSheet(id) {
+  var x = null; if (id) D.acts.forEach(function (a) { if (a.id === id) x = a; }); var td = today();
+  var inp = function (iid, v, ph, extra) { return '<input id="' + iid + '" type="text" inputmode="numeric" placeholder="' + ph + '" value="' + (v != null && v !== '' ? esc(String(v)) : '') + '"' + (extra || '') + '>'; };
+  var hh = x && x.m > 0 ? Math.floor(x.m / 60) : '', mm = x && x.m > 0 ? x.m % 60 : '';
+  sheet('<h3>📝 ' + (x ? tt('Modifier la simulation', 'تعديل المحاكاة') : tt('Simulation / examen blanc', 'محاكاة / امتحان تجريبي')) + '</h3>' +
+    '<p class="sub" style="margin:0 0 6px">' + tt('Séance qui couvre plusieurs leçons. Elle compte dans vos QCM résolus et votre temps, sans changer les QCM de chaque leçon.', 'جلسة تشمل عدة دروس. تُحسب في عدد الأسئلة المحلولة وفي الوقت، دون أن تغيّر QCM كل درس.') + '</p>' +
+    '<label>' + tt('Nom (facultatif)', 'الاسم (اختياري)') + '</label><input id="smL" type="text" dir="auto" maxlength="120" placeholder="' + tt('Simulation', 'محاكاة') + '" value="' + esc(x ? x.lb || '' : '') + '">' +
+    '<label>' + tt('Date', 'التاريخ') + '</label><input id="smD" type="date" value="' + esc(x ? x.d : td) + '" max="' + td + '">' +
+    '<label>' + tt('Nombre de questions', 'عدد الأسئلة') + '</label>' + inp('smQ', x ? x.q : '', '120') +
+    '<label>' + tt('Bonnes réponses (facultatif)', 'الإجابات الصحيحة (اختياري)') + '</label>' + inp('smC', x && x.c != null ? x.c : '', '90') +
+    '<label>' + tt('Durée (facultatif)', 'المدة (اختياري)') + '</label><div style="display:flex;gap:8px;align-items:center">' + inp('smH', hh, '2', ' style="flex:1"') + '<span>h</span>' + inp('smM', mm, '30', ' style="flex:1"') + '<span>min</span></div>' +
+    '<div class="row" style="margin-top:12px">' + (x ? '<button class="ghost" data-act="simdel" data-id="' + esc(x.id) + '">' + tt('Supprimer', 'حذف') + '</button>' : '<button class="ghost" data-act="close">' + tt('Annuler', 'إلغاء') + '</button>') + '<button class="big" data-act="simsave" data-id="' + esc(x ? x.id : '') + '">' + tt('Enregistrer', 'حفظ') + '</button></div>');
+}
+function simSave(id) {
+  var g = function (k) { return String(($(k) || {}).value || '').trim(); }, num = function (v, mx) { if (v === '') return null; if (!/^\d+$/.test(v)) return -1; var n = parseInt(v, 10); return n <= mx ? n : -1; };
+  var q = num(g('smQ'), 2000), c = num(g('smC'), 2000), h = num(g('smH'), 24), m = num(g('smM'), 600), d = g('smD');
+  if (!(q > 0)) return toast(tt('Indiquez le nombre de questions.', 'اكتبي عدد الأسئلة.'));
+  if (c === -1 || h === -1 || m === -1) return toast(tt('Saisissez un nombre valide.', 'اكتبي عددًا صحيحًا.'));
+  if (c != null && c > q) return toast(tt('Les bonnes réponses ne peuvent pas dépasser le nombre de questions.', 'لا يمكن أن تكون الإجابات الصحيحة أكثر من عدد الأسئلة.'));
+  if (!isDate(d) || d > today()) d = today();
+  var tot = (h || 0) * 60 + (m || 0); if (tot > 1440) return toast(tt('Saisissez une durée valide.', 'اكتبي مدة صحيحة.'));
+  var x = null; if (id) D.acts.forEach(function (a) { if (a.id === id) x = a; });
+  if (!x) { x = { id: uid(), pid: D.cur, ty: 'annales', d: d, m: 0, les: '', subj: '', lb: '', n: '#sim' }; D.acts.push(x); }
+  x.d = d; x.q = q; x.m = tot; x.lb = g('smL').slice(0, 120); if (c != null) x.c = c; else delete x.c;
+  save(); closeSheet(); render(); toast(tt('Simulation enregistrée ✓', 'تم تسجيل المحاكاة ✓'));
+}
+function simDel(id) {
+  var k = -1; D.acts.forEach(function (a, i) { if (a.id === id) k = i; }); if (k < 0) return; var x = D.acts[k];
+  D.acts.splice(k, 1); save(); closeSheet(); render();
+  toastUndo(tt('Simulation supprimée', 'حُذفت المحاكاة'), tt('Annuler', 'تراجع'), function () { D.acts.splice(Math.min(k, D.acts.length), 0, x); save(); render(); });
 }
 function qhSearch() {
   var q = cpNorm((($('qhQ') || {}).value || '').trim()), box = $('qhRes'), p = cur(); if (!box || !p) return;
@@ -1280,7 +1321,7 @@ function statsHtml() {
   // répartition du temps
   var tm = { s: 0, r: 0, q: 0, o: 0 }, pomo = 0, all = 0, byDay = {};
   myActs().forEach(function (x) { var m = +x.m || 0; if (m <= 0) return; var n = String(x.n || ''); all += m; byDay[x.d] = (byDay[x.d] || 0) + m; if (n.indexOf('#pomo') >= 0) pomo += m;
-    if (x.ty === 'revision' || n.indexOf('#rev') >= 0) tm.r += m; else if (x.ty === 'qcm') tm.q += m; else if (x.ty === 'lesson') tm.s += m; else tm.o += m; });
+    if (x.ty === 'revision' || n.indexOf('#rev') >= 0) tm.r += m; else if (x.ty === 'qcm' || x.ty === 'annales') tm.q += m; else if (x.ty === 'lesson') tm.s += m; else tm.o += m; });
   var trow = function (lab, v) { return '<div class="stsub"><div><span>' + lab + '</span><b>' + fmtTotal(v) + (all ? ' · ' + Math.round(v * 100 / all) + '%' : '') + '</b></div>' + stBar(all ? v * 100 / all : 0) + '</div>'; };
   var wkS = {}; Object.keys(byDay).forEach(function (d) { var w = mondayOf(d); wkS[w] = (wkS[w] || 0) + byDay[d]; });
   var bd = Object.keys(byDay).sort(function (a, b) { return byDay[b] - byDay[a]; })[0], bw = Object.keys(wkS).sort(function (a, b) { return wkS[b] - wkS[a]; })[0];
@@ -1846,6 +1887,10 @@ document.addEventListener('click', function (e) {
   else if (a === 'qcmundo') { qcmReset(id); closeSheet(); }
   else if (a === 'revise') revSheet(id);
   else if (a === 'revsave') revSave(id);
+  else if (a === 'simadd') simSheet('');
+  else if (a === 'simedit') simSheet(id);
+  else if (a === 'simsave') simSave(id);
+  else if (a === 'simdel') simDel(id);
   else if (a === 'revundo') revUndo(id);
   else if (a === 'task') toggleTask(id);
   else if (a === 'tab') { if (sheetOpen()) closeSheet(); U.tab = el.getAttribute('data-tab'); render(); window.scrollTo(0, 0); }
